@@ -10,6 +10,7 @@ import { ruleqPicks } from "./ExTone";
 import { Foot, Opts, PlayBtn, WordCard } from "./atoms";
 import { type Ctx } from "./types";
 import { others } from "./util";
+import { viOf } from "@/data/listen-meanings";
 
 export function ruleqItem(e: DuoEx): Tri | null {
   let r = ruleqPicks.get(e);
@@ -80,7 +81,17 @@ export function ExRuleQ({ e, ctx }: { e: DuoEx; ctx: Ctx }) {
         opts={opts}
         sel={pick}
         onPick={(o) => setPick(o)}
-        render={(o: Tri) => <span className="font-['Noto_Serif_SC',serif]">{o[0]}</span>}
+        render={(o: Tri) => (
+          <span className="block">
+            <span className="font-['Noto_Serif_SC',serif]" lang="zh-CN">
+              {o[0]}
+            </span>
+            {/* Vietnamese meaning under each choice (29/11) */}
+            {(o[2] && !/^→/.test(o[2]) ? o[2] : viOf(o[0])) && (
+              <small className="mt-0.5 block text-[12.5px] font-medium leading-snug text-[#5B5A7A]">{o[2] && !/^→/.test(o[2]) ? o[2] : viOf(o[0])}</small>
+            )}
+          </span>
+        )}
       />
       <FootIn ctx={ctx}>
         <Foot ctx={ctx} can={pick != null} onCheck={() => ctx.resolve(pick === r, `${r[0]} (${r[1]})`)} />

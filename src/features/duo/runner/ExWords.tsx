@@ -30,8 +30,12 @@ export function ExListen({ e, ctx }: { e: DuoEx; ctx: Ctx }) {
         sel={pick}
         onPick={(o: Word) => setPick(o)}
         render={(o: Word) => (
-          <span className="font-['Noto_Serif_SC',serif] text-[22px]" lang="zh-CN">
-            {o[0]}
+          <span className="block">
+            <span className="font-['Noto_Serif_SC',serif] text-[22px]" lang="zh-CN">
+              {o[0]}
+            </span>
+            {/* Vietnamese meaning under each choice (29/11) */}
+            {o[2] && <small className="mt-0.5 block text-[12.5px] font-medium leading-snug text-[#5B5A7A]">{o[2]}</small>}
           </span>
         )}
       />
