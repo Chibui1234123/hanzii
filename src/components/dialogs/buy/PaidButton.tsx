@@ -1,13 +1,14 @@
 /**
  * "Tôi đã chuyển khoản" (plan 22.5): sends a confirmation request to NowHanzi
- * and shows its status. While pending, checks every 15 s; once an admin
- * confirms, the card is loaded and everything unlocks.
+ * and shows its status. An admin confirms on Quản trị → Thanh toán (the payment
+ * code in the bank note tells who paid; the learner never needs to see it).
+ * While the dialog is open it checks every 15 s and unlocks once confirmed.
  */
 import { useEffect, useState } from "react";
 import { checkPaid, requestPayment, type Payment } from "@/services/entitlement";
 import { emitHook } from "@/services/hooks";
 
-export function PaidButton({ amount, payCode }: { amount: number; payCode: string }) {
+export function PaidButton({ amount }: { amount: number; payCode?: string }) {
   const [p, setP] = useState<Payment | null>(null);
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -17,12 +18,12 @@ export function PaidButton({ amount, payCode }: { amount: number; payCode: strin
     void checkPaid().then(setP);
   }, []);
 
-  // pending: ask the server every 15 s
+  // until confirmed: ask the server every 15 s
   useEffect(() => {
-    if (p?.status !== "pending") return;
+    if (p?.status === "confirmed") return;
     const t = setInterval(async () => {
       const n = await checkPaid();
-      if (n && n.status !== "pending") {
+      if (n && n.status !== p?.status) {
         setP(n);
         if (n.status === "confirmed") emitHook("entActivated");
       }
@@ -48,7 +49,7 @@ export function PaidButton({ amount, payCode }: { amount: number; payCode: strin
     <div className="mt-1.5">
       {p?.status === "pending" ? (
         <p className="text-[13px] font-medium text-[#5C5E80]">
-          ⏳ Đang chờ NowHanzi xác nhận{payCode ? ` (mã ${payCode})` : ""}… Mở lại hộp này bất cứ lúc nào để xem.
+          ⏳ Đang chờ NowHanzi xác nhận… Thẻ tự mở ngay khi được xác nhận, bạn có thể đóng hộp này.
         </p>
       ) : (
         <>

@@ -9,6 +9,9 @@ import { copyText } from "./copy";
 export function StepQR({ amount, note }: { amount: number; note: string }) {
   const B = CAMPUS.bank;
   const [qr, setQr] = useState("");
+  // the transfer note (with the payment code that tells NowHanzi who paid) is
+  // filled in by the QR; it is only shown for manual transfers (28/11)
+  const [manual, setManual] = useState(false);
 
   useEffect(() => {
     if (!B?.account || !B.bin) return;
@@ -22,13 +25,13 @@ export function StepQR({ amount, note }: { amount: number; note: string }) {
     ["Số tài khoản", B?.account || "", true],
     ["Chủ tài khoản", B?.holder || "", false],
     ["Số tiền", vndOf(amount), false],
-    ["Nội dung", note, true],
+    ...(manual || !qr ? ([["Nội dung", note, true]] as [string, string, boolean][]) : []),
   ];
 
   return (
     <li>
       <b>Bước 2 – Quét mã để chuyển khoản</b>
-      <p className="text-[13px] text-[#5C5E80]">Mở app ngân hàng, quét mã. Số tiền và nội dung đã điền sẵn.</p>
+      <p className="text-[13px] text-[#5C5E80]">Mở app ngân hàng, quét mã. Số tiền và nội dung đã điền sẵn, không cần sửa gì.</p>
       {/* responsive: the details keep a readable width and drop under the QR when space is short (28/11) */}
       <div className="mt-2 flex flex-wrap items-start justify-center gap-4">
         {qr ? (
@@ -58,6 +61,12 @@ export function StepQR({ amount, note }: { amount: number; note: string }) {
           ))}
         </dl>
       </div>
+      {qr && !manual && (
+        <button type="button" onClick={() => setManual(true)} className="mt-1 text-[12px] font-semibold text-[#5C5E80] underline underline-offset-2">
+          Không quét được mã? Chuyển khoản thủ công
+        </button>
+      )}
+      {manual && qr && <p className="mt-1 text-[12px] text-[#5C5E80]">Chuyển thủ công: ghi đúng nội dung trên để NowHanzi biết ai đã chuyển.</p>}
     </li>
   );
 }

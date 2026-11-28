@@ -30,11 +30,12 @@ export function EnterButton() {
       type="button"
       title={hint || undefined}
       onClick={enterClick}
-      className="fixed bottom-24 left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#EA0000] px-5 py-2.5 text-[14px] font-bold text-white shadow-xl transition hover:bg-[#C80000]"
+      // phones: above the 🎯 / progress row and over the goals sheet, so it is never covered (29/11)
+      className="fixed bottom-24 left-1/2 z-[60] max-w-[calc(100vw-24px)] -translate-x-1/2 whitespace-nowrap rounded-full bg-[#EA0000] px-5 py-2.5 text-[14px] font-bold text-white shadow-[0_6px_20px_rgba(234,0,0,.45)] ring-2 ring-white/80 transition hover:bg-[#C80000] pointer-coarse:min-h-11 max-[820px]:bottom-[calc(146px+env(safe-area-inset-bottom,0px))]"
     >
       {hint && <span aria-hidden="true">🔒 </span>}
       {label}
-      {hint && <span className="sr-only"> – {hint}</span>} <kbd className="ml-1 rounded bg-white/20 px-1.5 py-0.5 text-[11px]">E</kbd>
+      {hint && <span className="sr-only"> – {hint}</span>} <kbd className="ml-1 rounded bg-white/20 px-1.5 py-0.5 text-[11px] pointer-coarse:hidden">E</kbd>
     </button>
   );
 }
