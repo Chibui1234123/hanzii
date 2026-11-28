@@ -4,7 +4,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { permActive, onEntChange } from "@/services/entitlement";
 import { callHook } from "@/services/hooks";
-import { LIB_DOCS, libU, libDownload } from "./data";
+import { LIB_DOCS, libU } from "./data";
+import { libDownload } from "./download";
 
 function DocRow({ icon, off, children, action }: { icon: string; off?: boolean; children: ReactNode; action: ReactNode }) {
   return (

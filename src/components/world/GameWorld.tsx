@@ -70,6 +70,7 @@ export function GameWorld(): ReactElement {
       if (me.sc === 0) {
         drawKoi(ctx, now);
         drawFair(ctx, now);
+        callHook("drawArcade", ctx); // fence, gate, hopscotch, booth labels (spec §5, §13)
         drawTargetRing(ctx, now);
         callHook("drawQuest", ctx, now);
         drawPetals(ctx, dt, now);

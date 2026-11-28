@@ -10,7 +10,6 @@ import { GT_CLASS } from "@/game/world/geometry";
 import { GT_LESSONS, GT_TITLES } from "@/data/gt-data";
 import { callHook } from "@/services/hooks";
 import { gtState } from "@/stores/gt";
-import { price } from "@/services/entitlement";
 import { dstr } from "@/lib/helpers";
 import { ls } from "@/lib/storage";
 import {
@@ -23,6 +22,7 @@ import {
   gtStarTxt,
   gtClassLesson,
 } from "./core";
+import { cardPriceText } from "@/lib/price";
 
 export function gtTrunc(ctx: CanvasRenderingContext2D, t: string, w: number): string {
   if (ctx.measureText(t).width <= w) return t;
@@ -107,7 +107,11 @@ export function gtDrawLocked(ctx: CanvasRenderingContext2D, lv: number): void {
   ctx.fillStyle = "#4B5872";
   ctx.font = '600 14px "Be Vietnam Pro",sans-serif';
   ctx.fillText(
-    gtTrunc(ctx, paid ? "Bạn đã mở khoá toàn bộ – lớp này ra mắt ngày 30/11." : "Sắp ra mắt ngày 30/11.", B.w - 28),
+    gtTrunc(
+      ctx,
+      paid ? "Bạn đã mở khoá toàn bộ – lớp này ra mắt ngày 30/11." : `Học xong lớp ${C.from > 30 ? "Nhập môn 2" : "Nhập môn 1"} là lớp này tự mở.`,
+      B.w - 28,
+    ),
     B.x + 16,
     B.y + 84,
   );
@@ -115,7 +119,7 @@ export function gtDrawLocked(ctx: CanvasRenderingContext2D, lv: number): void {
     ctx.fillStyle = "#C8102E";
     ctx.font = '700 14px "Be Vietnam Pro",sans-serif';
     ctx.fillText(
-      gtTrunc(ctx, `Trả ${Number(price("campus") || 69000).toLocaleString("vi-VN")}đ để mở khoá toàn bộ và học trước.`, B.w - 28),
+      gtTrunc(ctx, `Hoặc mở khoá toàn bộ – ${cardPriceText()}.`, B.w - 28),
       B.x + 16,
       B.y + 106,
     );

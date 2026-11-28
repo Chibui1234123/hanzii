@@ -26,7 +26,6 @@ import { speak } from "@/services/tts";
 import { shuffle } from "@/lib/helpers";
 import { WordRow } from "@/features/ui-bits";
 import {
-  GT_FREE,
   GT_NEED,
   chDone,
   duoStart,
@@ -51,6 +50,7 @@ import {
   type GtSlice,
 } from "./state";
 import { Cta, GT_H, GT_P, PgGo, RuleBox, VI_SM, speakAll } from "./bits";
+import { gtFreeLesson } from "@/lib/gt-unlock";
 
 /* ============================== renderGTLesson ============================== */
 
@@ -167,7 +167,7 @@ export function GtLesson({ n, onBack }: { n: number; onBack: () => void }) {
             ))}
           </ul>
         ) : null}
-        {starsOpen && n >= GT_FREE && GT_TITLES[n + 1] ? (
+        {starsOpen && !gtFreeLesson(n + 1) && GT_TITLES[n + 1] ? (
           <small className="basis-full text-[0.8rem] text-[#5B5A7A]">
             {si.n >= GT_NEED
               ? GT_LESSONS[n + 1]

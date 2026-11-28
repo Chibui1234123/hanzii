@@ -63,7 +63,7 @@ export function Minimap({ visible }: { visible: boolean }) {
       ref={ref}
       width={MW}
       height={MH}
-      className="fixed bottom-3 right-3 rounded-xl border-2 border-white/80 shadow-lg"
+      className="fixed right-3 top-3 rounded-xl border-2 border-white/80 shadow-lg"
       style={{ width: 168, height: Math.round((168 * H) / W), visibility: "hidden" }}
     />
   );

@@ -27,13 +27,15 @@ export interface CampusConfig {
   priceNote: string;
   drive: { hsk1: string; hsk2: string; hsk3: string; all?: string };
   library: LibraryDoc[];
+  /** mã demo: để trống ở bản bán (spec §23) */
   demoCode?: string;
-  /** mọi khu, lớp, bài, thư viện, khu vui chơi đều mở */
+  /** bản xem trước: mọi khu, lớp, bài đều mở (bản bán: false) */
   unlockAll?: boolean;
+  /** giá thẻ theo ngày (spec §6.5, §22 CAMPUS.launch) */
+  launch: { until: number; early: number; regular: number; fbOff: number; lessons: number };
   bank?: { bin: string; account: string; holder: string; name: string };
-  prices: { web: number; campus: number; zalo: number; cls: number; one: number };
+  prices: { web: number; zalo: number; cls: number; one: number };
   demoWebCode?: string;
-  codeSalt: string;
   demoPaid: Record<string, string>;
 }
 
@@ -61,12 +63,13 @@ export const CAMPUS: CampusConfig = {
     { lv: 3, free: true, kind: "Luyện nghe", title: "Tài liệu nghe HSK 3", zh: "听力", color: "#1C1A6B", url: "" },
     { lv: 3, free: false, kind: "Giáo trình", title: "Giáo trình chuẩn HSK 3", zh: "教程", color: "#EA0000", id: "hsk3-giao-trinh" },
   ],
-  demoCode: "DEMO-NOWHANZI",
-  unlockAll: true,
-  bank: { bin: "970436", account: "0861003568888", holder: "BUI LINH CHI", name: "Vietcombank" },
-  prices: { web: 49000, campus: 69000, zalo: 499000, cls: 0, one: 199000 },
-  demoWebCode: "DEMO-WEB49",
-  codeSalt: "doi-chuoi-nay-truoc-khi-ban",
+  demoCode: "",
+  unlockAll: false,
+  // 30/11/2026 24:00 giờ Việt Nam = 1/12/2026 00:00 (UTC+7)
+  launch: { until: Date.UTC(2026, 10, 30, 17, 0), early: 49000, regular: 99000, fbOff: 20000, lessons: 55 },
+  bank: { bin: "970436", account: "1073773941", holder: "CTTNHH PHAT TRIEN GD TRI THANH", name: "Vietcombank" },
+  prices: { web: 49000, zalo: 499000, cls: 0, one: 199000 },
+  demoWebCode: "",
   demoPaid: {
     "hsk1-giao-trinh": "https://drive.google.com/open?id=1MJfq1B59qUL4ZfWdP5whOKRcl_nzpKjO",
     "hsk1-xin-jiaocheng": "https://drive.google.com/open?id=1mgE6j_pgWm39rh_wkNASNh83z1NapijL",

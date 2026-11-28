@@ -5,7 +5,7 @@
  */
 import type { ReactNode } from "react";
 import { registerHook, emitHook } from "@/services/hooks";
-import { soonLocked, nvLocked, nvLockMsg, openSoon } from "./locks";
+import { soonLocked, nvLocked, nvLockMsg, openSoon, lockHint } from "./locks";
 import { nvOpenReview } from "./review";
 import { nvOpenChat } from "./chat";
 import { nvTasks, nvTasksGo, nvFinish } from "./tasks";
@@ -17,6 +17,7 @@ registerHook("soonLocked", (z) => soonLocked(String(z)));
 registerHook("nvLocked", (z) => nvLocked(String(z)));
 registerHook("nvLockMsg", (z) => nvLockMsg(String(z)));
 registerHook("openSoon", (z) => openSoon(String(z)));
+registerHook("lockHint", (z) => lockHint(String(z)));
 registerHook("nvOpenChat", () => nvOpenChat());
 registerHook("nvOpenReview", () => nvOpenReview());
 registerHook("nvFinish", () => nvFinish());

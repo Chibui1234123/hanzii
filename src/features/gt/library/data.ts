@@ -1,15 +1,13 @@
-/**
- * GT library floor — static data + pure helpers (gt/lib.js + small shared
- * helpers it borrowed from gt/duo.js `duoDict`/`duoTok` and gt/gm.js gates).
- */
+/** GT library — static data + pure helpers (gt/lib.js, duo.js duoDict/duoTok, gm.js gates). */
 import { GT_LESSONS, GT_STAGES, GT_TITLES, gtLabel } from "@/data/gt-data";
 import { useGt } from "@/stores/gt";
-import { usePlayer, ledger } from "@/stores/player";
-import { toast } from "@/stores/ui";
+import { ledger } from "@/stores/player";
 import { ls } from "@/lib/storage";
 import { permActive } from "@/services/entitlement";
 import type { GtDialogLine, GtDialogScene, GtLesson } from "@/types/gt";
 import type { Word } from "@/types/lesson";
+import { cardPriceText } from "@/lib/price";
+import { GT_NEED, gtUnlockRule } from "@/lib/gt-unlock";
 
 export const LIB_SHELF = ["🗂 Từ của tôi", "📚 Giáo trình", "⬇ Tài liệu"];
 export const LIB_TABLE = ["❌ Ôn từ hay sai", "🎧 Nghe hội thoại", "🎵 Luyện thanh điệu", "✍ Tập viết"];
@@ -116,8 +114,6 @@ export function libToneVars(py: string): string[] | null {
 }
 
 /* ---------- unlock/star helpers (gt-core.js + gm.js gates, verbatim) ---------- */
-const GT_FREE = 5;
-const GT_NEED = 2;
 const GT_GATES = [5, 10, 15, 20, 25, 30, 35, 42, 47, 52, 55];
 
 const gmGateOf = (i: number) => GT_GATES.includes(i);
@@ -168,17 +164,19 @@ const gtAllPaid = () => {
 };
 
 export function gtUnlocked(i: number): boolean {
-  if (GT_LESSONS[i] && gtAllPaid()) return true;
-  return (
-    !!GT_LESSONS[i] &&
-    (i <= GT_FREE || gtStars(i - 1) >= GT_NEED) &&
-    (!gmGateOf(i - 1) || gmGatePassed(i - 1))
-  );
+  return gtUnlockRule(i, {
+    has: (j) => !!GT_LESSONS[j],
+    paid: gtAllPaid,
+    stars: gtStars,
+    gateBlocks: (j) => !!gmGateOf(j) && !gmGatePassed(j),
+  });
 }
 
 export function gtLockWhy(i: number): string {
+  // spec §7.6: card holders see this for every lesson that has no content yet
+  if (!GT_LESSONS[i] && gtAllPaid()) return "Bạn đã mở khoá toàn bộ – bài này sẽ hiện ngay khi có.";
   if (!GT_LESSONS[i] && i > 15)
-    return gtAllPaid() ? "Bạn đã mở khoá toàn bộ – bài này ra mắt 30/11." : "🔒 Ra mắt ngày 30/11 (hoặc trả 69.000đ để mở khoá toàn bộ).";
+    return gtAllPaid() ? "Bạn đã mở khoá toàn bộ – bài này ra mắt 30/11." : `🔒 Ra mắt ngày 30/11 (hoặc trả ${cardPriceText()} để mở khoá toàn bộ).`;
   if (!GT_LESSONS[i] && gtAllPaid()) return "Bạn đã mở khoá toàn bộ – bài này sẽ hiện ngay khi có.";
   if (!GT_LESSONS[i]) return GT_TITLES[i - 1] ? `🔒 Học xong ${gtLabel(i - 1)} và tích đủ ${GT_NEED}★ để mở.` : "🔒 Học các bài trước để mở.";
   if (gmGateOf(i - 1) && !gmGatePassed(i - 1)) return `🔒 Cần thắng ⚔ ${gmGateName(i - 1)}.`;
@@ -194,40 +192,5 @@ export function libU(u: string): string {
     return "https://drive.google.com/file/d/" + atob(u.slice(1)).split("").reverse().join("") + "/view";
   } catch {
     return "#";
-  }
-}
-
-interface ClaudeDownloads {
-  save(o: { filename: string; data: Blob }): Promise<void>;
-}
-
-/** lib.js `libDownload`: fetch + save PDF, award points once per file. */
-export async function libDownload(path: string, fn: string, title: string): Promise<void> {
-  let dl: ClaudeDownloads | null = null;
-  try {
-    const w = window as unknown as { claude?: { use?: (n: string) => Promise<ClaudeDownloads | null> } };
-    dl = w.claude && w.claude.use ? await w.claude.use("downloads") : null;
-  } catch {
-    /* noop */
-  }
-  try {
-    toast("Đang chuẩn bị file…");
-    const res = await fetch(path);
-    if (!res.ok) throw 0;
-    const blob = await res.blob();
-    if (!blob.size || !(await blob.slice(0, 5).text()).startsWith("%PDF")) throw 0;
-    if (dl) {
-      await dl.save({ filename: fn, data: blob });
-      toast("Đã tải: " + title);
-    } else {
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = fn;
-      a.click();
-    }
-    usePlayer.getState().award(`dl:${fn}`, 2, "tải tài liệu thư viện");
-  } catch (e) {
-    if (e && (e as { code?: string }).code === "declined") return;
-    toast("Chưa tải được file. Thử lại sau nhé.");
   }
 }

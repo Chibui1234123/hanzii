@@ -1,32 +1,23 @@
-/**
- * One avatar entity rendered as DOM (port of avatar.js `drawPerson`).
- * `update(now)` is called every frame by AvatarLayer and writes styles
- * directly — no React re-render on the hot path.
- */
+/** Avatar sprite (spec §18.1): character, name tag "name Lv" (★ + gold frame for card holders), emotes, accessories. */
 import { forwardRef, useImperativeHandle, useRef } from "react";
 import type { PlayerState } from "@/types/player";
-import { avatarSvgUri, teacherSvgUri, lvOf, AV_REWARDS } from "./avatar-svg";
-import { MAI_IMG } from "./avatar-art";
+import { avatarSvgUri, lvOf } from "./avatar-svg";
+import { drawMai, drawTeacher, trackLevel, type NpcRefs } from "./avatar-npc";
 import { usePlayer } from "@/stores/player";
 import { useGm } from "@/stores/gm";
-import { emitHook, callHook } from "@/services/hooks";
+import { callHook } from "@/services/hooks";
+import { permActive } from "@/services/entitlement";
+import { accDraw, emoBub, hintSet, pillSet, shadowStyle } from "./avatar-dom";
 
 export interface AvatarHandle {
   update(now: number): void;
 }
 
-interface Props {
+export interface Props {
   get: () => { o: PlayerState; isMe: boolean; kind: "player" | "npc" | "mai" };
 }
 
-const K = 0.34; // sprite scale (avatar.js `k`)
-let myLv = 0;
-
-function maiUri(): string {
-  return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(MAI_IMG!);
-}
-const MAI_URI = maiUri();
-
+export const K = 0.34; // sprite scale (avatar.js `k`)
 export const AvatarSprite = forwardRef<AvatarHandle, Props>(function AvatarSprite({ get }, ref) {
   const root = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLDivElement>(null);
@@ -54,46 +45,14 @@ export const AvatarSprite = forwardRef<AvatarHandle, Props>(function AvatarSprit
       r.style.transform = `translate3d(${o.x}px,${o.y}px,0)`;
       r.style.zIndex = String(Math.round(o.y) + (isMe ? 1 : 0));
 
-      if (kind === "npc") {
-        const bow = o.bowUntil > now ? Math.sin((1 - (o.bowUntil - now) / 1500) * Math.PI) : 0;
-        const breathe = Math.sin(now / 700) * 0.02;
-        shadowStyle(shadow.current!, 13, 4.8);
-        const uri = teacherSvgUri(o.d === 3 ? 1 : 0);
-        if (L.src !== uri) {
-          imgEl.current!.src = uri;
-          L.src = uri;
-        }
-        spr.current!.style.transform = `translate(0px,12px) rotate(${Math.sin(now / 1400) * 0.02}rad) scale(${1 - breathe * 0.5},${1 + breathe - bow * 0.12})`;
-        pillSet(pill.current!, o.n || "Thầy Vương", "#E2B14A", "#050349", -28 + bow * 6 - 29, L);
-        hintSet(hint.current!, o.hint || "", "#fff", "#050349", -28 - 53 + Math.sin(now / 400) * 2);
-        emoBub(emo.current!, bub.current!, o, now, -28 - 42);
-        return;
-      }
-
-      if (kind === "mai") {
-        const br = Math.sin(now / 700) * 0.02;
-        shadowStyle(shadow.current!, 13, 4.8);
-        if (L.src !== MAI_URI) {
-          imgEl.current!.src = MAI_URI;
-          L.src = MAI_URI;
-        }
-        spr.current!.style.transform = `translate(0px,12px) rotate(${Math.sin(now / 1300) * 0.025}rad) scale(${1 - br * 0.5},${1 + br})`;
-        pillSet(pill.current!, "Cô Mai – Tư vấn", "#E2B14A", "#050349", -57 - 29 + 29 - 28, L);
-        hintSet(hint.current!, "Cần tư vấn? Lại gần cô nhé!", "#fff", "#050349", -81 + Math.sin(now / 400) * 2);
-        return;
-      }
+      const R: NpcRefs = { shadow: shadow.current!, img: imgEl.current!, spr: spr.current!, pill: pill.current!, hint: hint.current!, emo: emo.current!, bub: bub.current! };
+      if (kind === "npc") return drawTeacher(R, o, now, L);
+      if (kind === "mai") return drawMai(R, now, L);
 
       // ---- học viên ----
       const lv = lvOf(isMe ? points : o.p);
       const hh = [0, 1, 2, 3].includes(o.h ?? -1) ? o.h! : 0;
-      if (isMe && usePlayer.getState().entered) {
-        if (myLv && lv > myLv) {
-          const rewards = AV_REWARDS.filter((a) => a[0] > myLv && a[0] <= lv).map((a) => a[1]);
-          const ml = myLv;
-          setTimeout(() => emitHook("levelUp", lv, rewards, ml), 0);
-        }
-        myLv = lv;
-      }
+      if (isMe && usePlayer.getState().entered) trackLevel(lv);
       const moving = !!o.m;
       const ph = (o.walk || 0) * 10;
       const d = o.d || 0;
@@ -185,7 +144,10 @@ export const AvatarSprite = forwardRef<AvatarHandle, Props>(function AvatarSprit
       // name pill + emo + bubble
       const hy = sitting ? -16 : -28 - hop - aHop + bow * 6 + sy0;
       const tag = callHook<string | null>("gmTagColor", o, isMe);
-      pillSet(pill.current!, (o.n || "Học viên") + "  Lv" + lv, tag || (isMe ? "#EA0000" : "rgba(5,3,73,.88)"), "#fff", hy - 29, L);
+      // card holders: ★ and a gold frame, visible to everyone (spec §18.1, §25 C)
+      const vip = isMe ? permActive() : !!o.vip;
+      pillSet(pill.current!, (vip ? "★ " : "") + (o.n || "Học viên") + "  Lv" + lv, tag || (isMe ? "#EA0000" : "rgba(5,3,73,.88)"), "#fff", hy - 29, L);
+      pill.current!.style.boxShadow = vip ? "0 0 0 2px #E2B14A" : "";
       hintSet(hint.current!, "", "#fff", "#050349", 0);
       emoBub(emo.current!, bub.current!, o, now, hy - 42);
     },
@@ -225,72 +187,3 @@ export const AvatarSprite = forwardRef<AvatarHandle, Props>(function AvatarSprit
     </div>
   );
 });
-
-function shadowStyle(el: HTMLDivElement, rx: number, ry: number): void {
-  el.style.width = `${rx * 2}px`;
-  el.style.height = `${ry * 2}px`;
-  el.style.left = `${-rx}px`;
-  el.style.top = `${11 - ry}px`;
-}
-
-function pillSet(el: HTMLDivElement, text: string, bg: string, fg: string, top: number, L: { pill: string; pillBg: string }): void {
-  const key = text;
-  if (L.pill !== key) {
-    el.textContent = text;
-    el.style.background = bg;
-    el.style.color = fg;
-    L.pill = key;
-    L.pillBg = bg;
-  }
-  el.style.display = "block";
-  el.style.top = `${top}px`;
-}
-
-function hintSet(el: HTMLDivElement, text: string, bg: string, fg: string, top: number): void {
-  if (!text) {
-    el.style.display = "none";
-    return;
-  }
-  if (el.textContent !== text) el.textContent = text;
-  el.style.background = bg;
-  el.style.color = fg;
-  el.style.display = "block";
-  el.style.top = `${top}px`;
-}
-
-function emoBub(emoEl: HTMLDivElement, bubEl: HTMLDivElement, o: PlayerState, now: number, hy: number): void {
-  let top = hy;
-  if (o.emoUntil > now && o.emo) {
-    if (emoEl.textContent !== o.emo) emoEl.textContent = o.emo;
-    emoEl.style.display = "block";
-    emoEl.style.top = `${top - 6}px`;
-    top -= 26;
-  } else emoEl.style.display = "none";
-  if (o.bubbleUntil > now && o.bubble) {
-    if (bubEl.textContent !== o.bubble) bubEl.textContent = o.bubble;
-    bubEl.style.display = "block";
-    bubEl.style.top = `${top - 4}px`;
-  } else bubEl.style.display = "none";
-}
-
-/** Accessories canvas — delegated to the gm module via hook when ported. */
-function accDraw(
-  cv: HTMLCanvasElement | null,
-  o: PlayerState,
-  isMe: boolean,
-  now: number,
-  x: number,
-  eyeY: number,
-  petY: number,
-  back: boolean,
-  k: number,
-): void {
-  if (!cv) return;
-  const ctx = cv.getContext("2d");
-  if (!ctx) return;
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.clearRect(0, 0, cv.width, cv.height);
-  // canvas covers world rect (x-40, y-70, 80, 80) at 2x
-  ctx.setTransform(2, 0, 0, 2, -(x - 40) * 2, -(o.y - 70) * 2);
-  callHook("gmDrawAc", ctx, o, isMe, now, x, eyeY, petY, back, k);
-}

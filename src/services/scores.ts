@@ -1,84 +1,114 @@
+/**
+ * Shared score table `hv` (spec §18.6): one row per learner.
+ * Schema and security rules: supabase/migrations/*.sql.
+ *
+ * Writes: the latest row is queued, never dropped. At most one write per 5 s;
+ * a failed write is retried after 10 s. Columns added by newer migrations
+ * (vip, ab, lw) are stripped automatically if the database does not
+ * have them yet, so the app keeps working before the SQL is run.
+ */
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { getSupabase, supaUid } from "./supabase";
-import { registerHook } from "./hooks";
+import { currentUser } from "./auth/store";
+import { emitHook, registerHook } from "./hooks";
 import { ls } from "@/lib/storage";
+import { serverPoints, detectServerPoints } from "./points";
+import type { HvDoc } from "@/features/social/community/types";
 
-/**
- * Score/doc store — persists each learner's `hv` doc (the shape community.js
- * synced through `window.claude` Firestore as `hv/<uid>`). Enables league,
- * groups and the weekly school challenge to see offline players too.
- *
- * Schema (run once in the Supabase SQL editor):
- *   create table hv (id text primary key, hsk_level int, week text,
- *     week_points int, total_points int, nickname text, color text,
- *     last_seen bigint, group_code text, group_name text, is_group_owner int,
- *     kicked_members jsonb, joined_at bigint, group_is_public int,
- *     updated_at timestamptz default now());
- *   alter table hv enable row level security;
- *   create policy "hv read"  on hv for select using (true);
- *   create policy "hv write" on hv for insert with check (true);
- *   create policy "hv upd"   on hv for update using (true);
- */
-interface HvRow {
-  id: string;
-  hsk_level?: number;
-  week?: string;
-  week_points?: number;
-  total_points?: number;
-  nickname?: string;
-  color?: string;
-  last_seen?: number;
-  group_code?: string;
-  group_name?: string;
-  is_group_owner?: number;
-  kicked_members?: string[];
-  joined_at?: number;
-  group_is_public?: number;
-}
+const NEW_COLS = ["vip", "ab", "lw"] as const;
+/** Written only by the server once it counts points (006_points.sql). */
+const SERVER_COLS = ["total_points", "week_points", "week", "lw", "vip", "nickname"] as const;
+const MIN_GAP = 5000;
+const RETRY = 10000;
 
 let db: SupabaseClient | null = null;
-let cache: Map<string, HvRow> = new Map();
+let cache: Map<string, HvDoc> = new Map();
 let lastFetch = 0;
 let fetching = false;
 let lastPush = 0;
+let pending: Record<string, unknown> | null = null;
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+let legacySchema = false;
+let pointsLocked = false; // 42501 seen: the server refuses point columns
 
-/** True once a `hv` row has been fetched at least once (even if empty). */
+/** True once the table has been fetched at least once (even if empty). */
 export const scoresReady = () => lastFetch > 0;
 
-/** Publish my doc — debounced ~5s, upsert keyed by uid. */
-export function publishScore(d: Record<string, unknown>): void {
-  if (!db) return;
-  // QA/test sessions set nh:qa=1 — keep junk rows out of the production table
-  if (ls.get("nh:qa")) return;
-  const now = Date.now();
-  if (now - lastPush < 5000) return;
-  lastPush = now;
-  const row = { ...d, id: supaUid(), updated_at: new Date().toISOString() };
-  void db
-    .from("hv")
-    .upsert(row, { onConflict: "id" })
-    .then(
-      ({ error }) => {
-        if (!error) cache.set(row.id, row as HvRow);
-      },
-      () => {
-        /* transport failure — keep local doc, retry on next publish */
-      },
-    );
+function schedule(ms: number): void {
+  if (flushTimer) return;
+  flushTimer = setTimeout(() => {
+    flushTimer = null;
+    void flush();
+  }, ms);
 }
 
-/** All hv rows (table cache + periodic refetch every 30s). */
-export function scoreDocs(): Map<string, HvRow> {
+async function flush(): Promise<void> {
+  if (!db || !pending) return;
+  const wait = lastPush + MIN_GAP - Date.now();
+  if (wait > 0) return schedule(wait);
+  const row = pending;
+  pending = null;
+  lastPush = Date.now();
+  const body: Record<string, unknown> = { ...row, id: supaUid(), updated_at: new Date().toISOString() };
+  if (legacySchema) NEW_COLS.forEach((c) => delete body[c]);
+  const locked = pointsLocked || serverPoints();
+  if (locked) SERVER_COLS.forEach((c) => delete body[c]);
+  const { error } = locked ? await writeOwnFields(db, body) : await db.from("hv").upsert(body, { onConflict: "id" });
+  if (!error) {
+    cache.set(String(body.id), body as unknown as HvDoc);
+    return;
+  }
+  // PGRST204 = column not found → database not migrated yet
+  if (error.code === "PGRST204" && !legacySchema) legacySchema = true;
+  const nowLocked = error.code === "42501" && !pointsLocked; // permission denied on a point column
+  if (nowLocked) {
+    pointsLocked = true;
+    void detectServerPoints(); // 006 ran while this tab was open: start sending awards to the server
+  }
+  if (!pending) pending = row;
+  schedule(error.code === "PGRST204" || nowLocked ? 0 : RETRY);
+}
+
+/**
+ * Server-counted points (006): the app may only write its own non-point fields,
+ * and an upsert would also rewrite `id` (refused). So: update my row; create it
+ * only if it does not exist yet.
+ */
+async function writeOwnFields(c: SupabaseClient, body: Record<string, unknown>): Promise<{ error: { code: string } | null }> {
+  const { id, updated_at: _u, ...fields } = body;
+  void _u;
+  const up = await c.from("hv").update(fields, { count: "exact" }).eq("id", id as string);
+  if (up.error || (up.count ?? 0) > 0) return { error: up.error };
+  const ins = await c.from("hv").insert({ id, ...fields });
+  return { error: ins.error };
+}
+
+/** Queue my row for publishing (the newest row always wins). */
+export function publishScore(d: Record<string, unknown>): void {
+  if (!db) return;
+  // QA/test sessions set nh:qa=1 — keep test rows out of the production table
+  if (ls.get("nh:qa")) return;
+  // only signed-in accounts own a row (RLS: id = auth.uid())
+  if (!currentUser()) return;
+  pending = d;
+  void flush();
+}
+
+/** All rows (cached; refetched at most every 30 s). */
+export function scoreDocs(): Map<string, HvDoc> {
   const now = Date.now();
-  if (db && !fetching && now - lastFetch > 30000) {
+  // logged-out visitors may not read the table (005_roles.sql): wait for login
+  if (db && currentUser() && !fetching && now - lastFetch > 30000) {
     fetching = true;
-    db.from("hv")
+    void db
+      .from("hv")
       .select("*")
       .then(({ data, error }) => {
         fetching = false;
         if (error || !data) return;
         lastFetch = now;
-        cache = new Map((data as HvRow[]).map((r) => [r.id, r]));
+        cache = new Map((data as HvDoc[]).map((r) => [r.id, r]));
+        emitHook("scoresLoaded");
       });
   }
   return cache;
@@ -89,4 +119,5 @@ export function connectScores(): void {
   if (!db) return;
   registerHook("commPublish", (d) => publishScore(d as Record<string, unknown>));
   registerHook("scoreDocs", () => scoreDocs());
+  scoreDocs(); // load now, so the first board opened is not empty
 }

@@ -14,9 +14,10 @@ import { ls } from "@/lib/storage";
 import { permActive } from "@/services/entitlement";
 import { callHook } from "@/services/hooks";
 import { GT_CLASS } from "@/game/world/geometry";
+import { cardPriceText } from "@/lib/price";
+import { GT_FREE, GT_NEED, gtUnlockRule, gtFreeLesson } from "@/lib/gt-unlock";
 
-export const GT_FREE = 5;
-export const GT_NEED = 2;
+export { GT_FREE, GT_NEED };
 /** Lessons that host a ⚔ gate battle (gm.js `GT_GATES`). */
 export const GT_GATES = [5, 10, 15, 20, 25, 30, 35, 42, 47, 52, 55];
 
@@ -122,19 +123,21 @@ export function gtAllPaid(): boolean {
 }
 
 export function gtUnlocked(i: number): boolean {
-  if (GT_LESSONS[i] && gtAllPaid()) return true;
-  return (
-    !!GT_LESSONS[i] &&
-    (i <= GT_FREE || gtStars(i - 1) >= GT_NEED) &&
-    (!gmGateOf(i - 1) || gmGatePassed(i - 1))
-  );
+  return gtUnlockRule(i, {
+    has: (j) => !!GT_LESSONS[j],
+    paid: gtAllPaid,
+    stars: gtStars,
+    gateBlocks: (j) => !!gmGateOf(j) && !gmGatePassed(j),
+  });
 }
 
 export function gtLockWhy(i: number): string {
+  // spec §7.6: card holders see this for every lesson that has no content yet
+  if (!GT_LESSONS[i] && gtAllPaid()) return "Bạn đã mở khoá toàn bộ – bài này sẽ hiện ngay khi có.";
   if (!GT_LESSONS[i] && i > 15)
     return gtAllPaid()
       ? "Bạn đã mở khoá toàn bộ – bài này ra mắt 30/11."
-      : "🔒 Ra mắt ngày 30/11 (hoặc trả 69.000đ để mở khoá toàn bộ).";
+      : `🔒 Ra mắt ngày 30/11 (hoặc trả ${cardPriceText()} để mở khoá toàn bộ).`;
   if (!GT_LESSONS[i] && gtAllPaid()) return "Bạn đã mở khoá toàn bộ – bài này sẽ hiện ngay khi có.";
   if (!GT_LESSONS[i])
     return GT_TITLES[i - 1]
@@ -201,7 +204,7 @@ export function gtClassLesson(lv: number): number {
     if (gtUnlocked(i)) {
       if (!first) first = i;
       last = i;
-      if (!s.done[i] || (gtStars(i) < GT_NEED && i >= GT_FREE)) return i;
+      if (!s.done[i] || (gtStars(i) < GT_NEED && !gtFreeLesson(i + 1))) return i;
     }
   }
   return last || first;
@@ -328,7 +331,7 @@ export function gtStarCheck(n: number): void {
       .getState()
       .toast(
         `${gtStarTxt(k)} ${gtLabel(n)}` +
-          (n >= GT_FREE && k >= GT_NEED && GT_LESSONS[n + 1] ? ` – đã mở ${gtLabel(n + 1)}!` : ""),
+          (!gtFreeLesson(n + 1) && k >= GT_NEED && GT_LESSONS[n + 1] ? ` – đã mở ${gtLabel(n + 1)}!` : ""),
       );
   }
   gtStarLast[n] = k;

@@ -14,7 +14,8 @@ import { shuffle } from "@/lib/helpers";
 import type { GtLesson, GtDialogScene, GtDialogLine, GtRule, GtQuizItem } from "@/types/gt";
 import type { Word } from "@/types/lesson";
 import { gtCurB, gtNS, gtSlice, gtChunk } from "@/features/gt/scene/core";
-import { DuoRunner, type DuoInit } from "./DuoRunner";
+import { DuoRunner } from "./runner/DuoRunner";
+import type { DuoInit } from "./runner/types";
 export type { DuoInit };
 
 export const GT_DUO = true;

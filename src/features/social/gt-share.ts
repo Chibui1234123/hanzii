@@ -14,6 +14,7 @@ import { MS_GLOSS } from "@/features/missions/data";
 import { pyOf } from "@/features/ui-bits";
 import type { Word } from "@/types/lesson";
 import type { GtLesson } from "@/types/gt";
+import { GT_FREE, GT_NEED, gtUnlockRule, gtFreeLesson } from "@/lib/gt-unlock";
 
 /* ---------- duo.js: từ điển & tách từ ---------- */
 let DUO_DICT: Map<string, [string, string]> | null = null;
@@ -180,8 +181,7 @@ export function libToneVars(py: string): string[] | null {
 }
 
 /* ---------- gt-core.js / gm.js: sao, cổng, mở khoá ---------- */
-export const GT_FREE = 5;
-export const GT_NEED = 2;
+export { GT_FREE, GT_NEED };
 
 /** gm.js `GT_GATES` + gates passed (`nh:gates`). */
 export const GT_GATES = [5, 10, 15, 20, 25, 30, 35, 42, 47, 52, 55];
@@ -235,12 +235,12 @@ export function gtAllPaid(): boolean {
 }
 
 export function gtUnlocked(i: number): boolean {
-  if (GT_LESSONS[i] && gtAllPaid()) return true;
-  return (
-    !!GT_LESSONS[i] &&
-    (i <= GT_FREE || gtStars(i - 1) >= GT_NEED) &&
-    (!gmGateOf(i - 1) || gmGatePassed(i - 1))
-  );
+  return gtUnlockRule(i, {
+    has: (j) => !!GT_LESSONS[j],
+    paid: gtAllPaid,
+    stars: gtStars,
+    gateBlocks: (j) => !!gmGateOf(j) && !gmGatePassed(j),
+  });
 }
 
 /** gm.js `gtClassLesson` — bài đang học của lớp (theo cột sao). */
@@ -254,7 +254,7 @@ export function gtClassLesson(lv: number): number {
     if (gtUnlocked(i)) {
       if (!first) first = i;
       last = i;
-      if (!s.done[i] || (gtStars(i) < GT_NEED && i >= GT_FREE)) return i;
+      if (!s.done[i] || (gtStars(i) < GT_NEED && !gtFreeLesson(i + 1))) return i;
     }
   }
   return last || first;

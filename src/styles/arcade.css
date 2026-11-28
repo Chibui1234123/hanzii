@@ -1,0 +1,16 @@
+/* Khu vui chơi animations (spec §13.2): floating points, shake on a wrong answer, rising balloons. */
+@keyframes nhFloat {
+  from { opacity: 1; transform: translate(-50%, 0); }
+  to { opacity: 0; transform: translate(-50%, -48px); }
+}
+@keyframes nhShake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.nh-shake { animation: nhShake 0.35s; }
+@keyframes nhSway {
+  50% { transform: translateX(6px) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nh-shake { animation: none; }
+}

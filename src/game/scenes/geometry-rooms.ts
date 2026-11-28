@@ -89,12 +89,15 @@ export const CDT = [
   { x: 240, y: 470 }, { x: 460, y: 470 }, { x: 680, y: 470 },
 ];
 export const CDNB = { x: 560, y: 30, w: 270, h: 118 };
+/** Fanpage easel "Nhắn NowHanzi – FANPAGE", left side near the entrance (spec §11). */
+export const FB_EASEL = { x: 80, y: 430 };
 
 export function rblocked(x: number, y: number, sc: number): boolean {
   if (x < 20 + R || x > CW - 20 - R || y < 186 || y > CH - 10) return true;
   if (sc === 5) {
     for (const t of CDT) if (((x - t.x) / (46 + R)) ** 2 + ((y - t.y) / (30 + R)) ** 2 < 1) return true;
     if (y < CDNB.y + CDNB.h + 40 && x > CDNB.x - 10 && x < CDNB.x + CDNB.w + 10 && y < 200) return true;
+    if (Math.abs(x - FB_EASEL.x) < 22 + R && y > FB_EASEL.y - 40 && y < FB_EASEL.y + 8) return true;
     return false;
   }
   const rects =

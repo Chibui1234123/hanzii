@@ -40,6 +40,8 @@ import {
   cbMap,
 } from "./state";
 import { gmDrawAc, gmTagColor, gmHat, gmGlass, gmPet, gmPreview } from "./draw";
+import { drawVipAc } from "./draw-vip";
+import "./vip-freeze"; // weekly free freeze for card holders
 import { openGM } from "./panel/GmPanel";
 import { openChest } from "./panel/Chest";
 import { openBlitz } from "./panel/Blitz";
@@ -49,9 +51,12 @@ export { GmButton } from "./panel/GmButton";
 export { openGM, openGate, openBlitz, openChest };
 
 /* --- avatar accessories --- */
-registerHook("gmDrawAc", (ctx, o, isMe, now, x, eyeY, petY, back, k) =>
-  gmDrawAc(ctx as CanvasRenderingContext2D, o as never, !!isMe, now as number, x as number, eyeY as number, petY as number, !!back, k as number | undefined),
-);
+registerHook("gmDrawAc", (ctx, o, isMe, now, x, eyeY, petY, back, k) => {
+  const c = ctx as CanvasRenderingContext2D;
+  gmDrawAc(c, o as never, !!isMe, now as number, x as number, eyeY as number, petY as number, !!back, k as number | undefined);
+  const ac = isMe ? gmAc() : (o as { ac?: string }).ac || "0,0,0,0";
+  drawVipAc(c, ac, x as number, eyeY as number, k as number | undefined);
+});
 registerHook("gmTagColor", (o, isMe) => gmTagColor(o as never, !!isMe));
 
 /* --- sound + pop (gm.js globals) --- */
@@ -91,6 +96,11 @@ registerHook("gmBlitz", () => openBlitz());
 /* --- giảng đường routing --- */
 registerHook("gtClassLesson", (lv) => gtClassLesson(Number(lv)));
 registerHook("openGTClass", (lv) => openGTClass(Number(lv)));
+/* "Lộ trình" buttons (top bar, class bar, progress pill): the class roadmap (spec §4, §7.8) */
+registerHook("openRoadmap", (lv) => {
+  (window as unknown as { _gtMap?: number })._gtMap = 1;
+  openGTClass(Number(lv) || me.cl || 1);
+});
 registerHook("gtOnly", () => getGtOnly());
 registerHook("cbLesson", () => cbLesson());
 registerHook("cbMap", () => cbMap());

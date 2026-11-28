@@ -1,0 +1,48 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "hanzii-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "../hanzii/node_modules/vite/bin/vite.js",
+        "../hanzii",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "port": 5174
+    },
+    {
+      "name": "hanzii-solo-test",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "C:/Users/NhuQuynh/AppData/Local/Temp/claude/d71bfd4403441c40/9b9d2654-48ca-478d-9d06-c4cd020c949e/scratchpad/vite-solo.mjs",
+        "."
+      ],
+      "port": 5175
+    },
+    {
+      "name": "web-live",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js",
+        "--port",
+        "5173",
+        "--strictPort"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "web-live-b",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "node_modules/vite/bin/vite.js",
+        "--port",
+        "5176",
+        "--strictPort"
+      ],
+      "port": 5176
+    }
+  ]
+}

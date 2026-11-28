@@ -23,7 +23,8 @@ import { LIB_SHELF, LIB_TABLE, libToneVars, type LibEndInfo } from "./data";
 import { libScene, libTones, libReview, libTable, libWrite, thuToast } from "./flow";
 import { libMyWords, libBooks, libDocs, openLibShelf, libEnd } from "./open";
 
-export { LIB_SHELF, LIB_TABLE, LIB_TM, LIB_DOCS, libToneVars, libU, libDownload, gtDict, gtTok } from "./data";
+export { LIB_SHELF, LIB_TABLE, LIB_TM, LIB_DOCS, libToneVars, libU, gtDict, gtTok } from "./data";
+export { libDownload } from "./download";
 export { libWords, libReview, libLessons, libScene, libTones, libWrite, libTable, duoRun, thuToast } from "./flow";
 export { libMyWords, libBooks, libDocs, openLibShelf, libEnd } from "./open";
 export type { DuoSpec, DuoEx, LibEndInfo } from "./data";

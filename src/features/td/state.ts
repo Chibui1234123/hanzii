@@ -61,6 +61,8 @@ export interface TdState {
   oppName?: string;
   oppNw?: string;
   oppSeen?: number;
+  /** opponent's last known progress (kept if they leave after finishing) */
+  oppLast?: TdOppStat;
   lost?: number;
   shown?: number;
   /** presence `x` already broadcast after a finished live duel */
@@ -74,6 +76,10 @@ export interface TdState {
 export interface TdPeer extends PlayerState {
   td?: TdWire | null;
   nw?: string;
+  /** account id (presence `u`) — invite address */
+  uid?: string;
+  /** Khu vui chơi is open for this learner (presence `ao`), so they can be invited (spec §6.2, plan 21.9) */
+  ao?: boolean;
   _tdInv?: string;
 }
 

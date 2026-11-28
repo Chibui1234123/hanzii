@@ -5,7 +5,8 @@
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Word } from "@/types/lesson";
-import { LEVELS, PER_DAY, todayWords } from "@/lib/curriculum";
+import { PER_DAY, todayWords } from "@/lib/curriculum";
+import { gtClassWords } from "./gt-words";
 import { usePlayer } from "@/stores/player";
 import { dstr } from "@/lib/helpers";
 import { speak } from "@/services/tts";
@@ -47,7 +48,8 @@ interface QState {
 }
 
 export function LevelTrainer({ lv }: { lv: number }) {
-  const L = useMemo(() => LEVELS[lv] || [], [lv]);
+  // spec §8.1: the class's Giao tiếp words (not the HSK list), 5 per day
+  const L = useMemo(() => gtClassWords(lv), [lv]);
   const days = useMemo(() => {
     const d: Word[][] = [];
     for (let i = 0; i < L.length; i += PER_DAY) d.push(L.slice(i, i + PER_DAY));

@@ -1,4 +1,6 @@
 /** Generic helpers ported verbatim from the vanilla codebase. */
+import { nowDate } from "./clock";
+import { isoWeek } from "./time";
 
 /** Seeded PRNG (map.js): deterministic Park–Miller. */
 export function rand(seed: number): () => number {
@@ -46,7 +48,7 @@ export function escH(s: string): string {
 }
 
 /** YYYY-MM-DD (curriculum.js `dstr`). */
-export function dstr(d = new Date()): string {
+export function dstr(d = nowDate()): string {
   return (
     d.getFullYear() +
     "-" +
@@ -64,15 +66,8 @@ export function daysBetween(a: string, b: string): number {
 }
 
 /** ISO week id used by weekly league (community.js `wkId`). */
-export function wkId(d = new Date()): string {
-  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
-  const day = (t.getUTCDay() + 6) % 7;
-  t.setUTCDate(t.getUTCDate() - day + 3);
-  const firstThu = new Date(Date.UTC(t.getUTCFullYear(), 0, 4));
-  const fday = (firstThu.getUTCDay() + 6) % 7;
-  firstThu.setUTCDate(firstThu.getUTCDate() - fday + 3);
-  const wk = 1 + Math.round((t.getTime() - firstThu.getTime()) / 604800000);
-  return t.getUTCFullYear() + "-W" + String(wk).padStart(2, "0");
+export function wkId(d = nowDate()): string {
+  return isoWeek(d.getTime());
 }
 
 export const vnd = (n: number | string): string => Number(n).toLocaleString("vi-VN") + "đ";

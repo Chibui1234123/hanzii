@@ -1,6 +1,6 @@
 import type { PresencePayload } from "@/types/player";
 
-/** Peer envelope (claude room peer shape, kept for Supabase adapter). */
+/** Peer envelope used by the Supabase adapter. */
 export interface PeerInfo {
   peer: string;
   presence?: Partial<PresencePayload> & Record<string, unknown>;
@@ -15,7 +15,7 @@ export interface PeerChanges {
 }
 
 /**
- * Room/presence transport — replaces `window.claude.use("room")`.
+ * Room/presence transport.
  * Supabase implementation lives in supabase.ts; solo fallback in solo.ts.
  */
 export interface PresenceService {

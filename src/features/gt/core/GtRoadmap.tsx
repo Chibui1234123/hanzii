@@ -8,13 +8,12 @@ import { useGt } from "@/stores/gt";
 import { useUi } from "@/stores/ui";
 import { ls } from "@/lib/storage";
 import { callHook } from "@/services/hooks";
-import { price, permActive, onEntChange } from "@/services/entitlement";
+import { permActive, onEntChange } from "@/services/entitlement";
 import { GT_LESSONS, GT_STAGES, GT_TITLES, gtLabel } from "@/data/gt-data";
 import { GT_CLASS, gtClassName } from "@/game/world/geometry";
 import { keys, setTarget } from "@/game/engine/state";
 import { enterClass } from "@/game/engine/navigation";
 import {
-  GT_FREE,
   GT_NEED,
   GT_GATES,
   duoStart,
@@ -40,6 +39,8 @@ import {
 import type { GtRange } from "./state";
 import { Cta, FbLine, NhIcon, PgGo, VI_SM } from "./bits";
 import { GtLesson } from "./GtLesson";
+import { cardPriceText } from "@/lib/price";
+import { gtFreeLesson } from "@/lib/gt-unlock";
 
 interface MsInfo {
   title: string;
@@ -215,7 +216,7 @@ export function GtRoadmap({
                         <b className="inline font-bold text-[#14213D]">Output: </b>
                         {T[2]}
                       </span>
-                      {!ok && i > GT_FREE && (has || GT_LESSONS[i - 1]) ? (
+                      {!ok && !gtFreeLesson(i) && (has || GT_LESSONS[i - 1]) ? (
                         <span className="mt-0.5 block text-[12.5px] font-semibold text-[#B3261E]">
                           {gtLockWhy(i).replace(" để mở.", "")}
                         </span>
@@ -261,7 +262,7 @@ export function GtRoadmap({
         </Cta>
       ) : (
         <div className="mt-3.5 flex items-center gap-2.5 rounded-[14px] border-[1.5px] border-dashed border-[#E4E5F0] p-3 px-3.5 text-[14px] text-[#5B5A7A]">
-          🔒 Lớp này ra mắt ngày 30/11, hoặc trả 69.000đ để mở khoá toàn bộ. Trong lúc chờ, học lớp Nhập môn 1 nhé!
+          🔒 Lớp này ra mắt ngày 30/11, hoặc trả {cardPriceText()} để mở khoá toàn bộ. Trong lúc chờ, học lớp Nhập môn 1 nhé!
         </div>
       )}
     </div>
@@ -598,7 +599,7 @@ function GtUnlockBody({ lv }: { lv: number }) {
         </div>
         <div className="flex flex-col items-start gap-2 rounded-2xl border-[1.5px] border-[#E4E5F0] bg-white p-4 text-left">
           <NhIcon k="unlock" cls="red" />
-          <b>Học trước – mở khoá toàn bộ – {Number(price("campus") || 69000).toLocaleString("vi-VN")}đ</b>
+          <b>Học trước – mở khoá toàn bộ – {cardPriceText()}</b>
           <small className="text-[#5B5A7A]">
             Trả một lần, dùng vĩnh viễn: mở mọi bài và mọi lớp không cần chờ tích sao, tải 4 quyển sách giáo khoa
             chuẩn, vào Thư viện và Khu vui chơi.

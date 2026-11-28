@@ -40,7 +40,10 @@ interface UiStore {
   setRoomVariant(v: RoomVariant): void;
   closeRoom(): void;
   setBuyOpen(v: boolean): void;
+  /** Close the website frame, or open it — opening only works from the admissions office (spec §10). */
   setAcad(open: boolean, hash?: string): void;
+  /** Open the website frame from Văn phòng tuyển sinh (cô Mai's card). */
+  openWebsite(hash?: string): void;
   setGreet(node: ReactNode): void;
   hideGreet(): void;
 }
@@ -96,8 +99,13 @@ export const useUi = create<UiStore>((set, get) => {
     setRoomVariant: (variant) => set((s) => ({ room: { ...s.room, variant } })),
     closeRoom: () => set((s) => ({ room: { ...s.room, open: false, variant: "default" } })),
     setBuyOpen: (buyOpen) => set({ buyOpen }),
-    setAcad: (acadOpen, hash) =>
-      set((s) => ({ acadOpen, acadHash: hash ?? s.acadHash })),
+    setAcad: (acadOpen, hash) => {
+      if (!acadOpen) return set({ acadOpen: false });
+      // spec §10: every other path only points the learner to cô Mai
+      get().toast("Website NowHanzi nằm ở Văn phòng tuyển sinh, ghé cô Mai để xem nhé.");
+      void hash;
+    },
+    openWebsite: (hash) => set((s) => ({ acadOpen: true, acadHash: hash ?? s.acadHash })),
     setGreet: (greet) => set({ greet, greetVisible: greet != null }),
     hideGreet: () => set({ greetVisible: false }),
   };

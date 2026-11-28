@@ -6,13 +6,15 @@ import { me, target, zoneNow } from "@/game/engine/state";
 import {
   BUILD,
   BOOTHS,
+  ARC_SPOTS,
+  HOP,
   CLASS_DOORS,
   NPC_CAMPUS,
 } from "@/game/world/geometry";
 import { getCurLevel } from "@/lib/curriculum";
 import { usePlayer } from "@/stores/player";
 import { callHook } from "@/services/hooks";
-import { SOON_Z, NV_LOCK, soonLocked, nvLocked } from "./locks";
+import { SOON_Z, ARC_Z, NV_LOCK, soonLocked, nvLocked, lockLabel, setArcNear } from "./locks";
 import { nvCurrent } from "./tasks";
 import { nvOpenChat } from "./chat";
 
@@ -22,53 +24,16 @@ export function drawQuest(ctx: CanvasRenderingContext2D, now: number): void {
   if (!usePlayer.getState().entered) return;
   callHook("drawComm", ctx, now);
 
-  // khoá
+  // khoá: nhãn trên các khu đang khoá (spec §5)
   ctx.font = '700 11px "Be Vietnam Pro",sans-serif';
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  for (const z in SOON_Z) {
-    if (!soonLocked(z)) continue;
-    let x: number, y: number;
-    const b = BUILD.find((q) => q.id === z);
-    if (b) {
-      x = b.dx;
-      y = b.dy + 12;
-    } else {
-      const g = BOOTHS.find((q) => q.id === z);
-      if (!g) continue;
-      x = g.fx;
-      y = g.fy - 6;
-    }
-    const txt = "🔒 Ra mắt 30/11";
-    const w = ctx.measureText(txt).width + 18;
-    ctx.fillStyle = "rgba(200,16,46,.92)";
-    ctx.beginPath();
-    ctx.roundRect(x - w / 2, y - 12, w, 24, 12);
-    ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.fillText(txt, x, y + 0.5);
+  setArcNear(zoneNow === "choi" || ARC_Z.includes(zoneNow));
+  for (const z of [...Object.keys(SOON_Z), ...ARC_Z]) {
+    if (soonLocked(z)) lockPill(ctx, z, lockLabel(z), "rgba(200,16,46,.92)");
   }
   for (const z in NV_LOCK) {
-    if (!nvLocked(z)) continue;
-    let x: number, y: number;
-    const b = BUILD.find((q) => q.id === z);
-    if (b) {
-      x = b.dx;
-      y = b.dy + 12;
-    } else {
-      const g = BOOTHS.find((q) => q.id === z);
-      if (!g) continue;
-      x = g.fx;
-      y = g.fy - 6;
-    }
-    const txt = "🔒 Ngày " + NV_LOCK[z].day;
-    const w = ctx.measureText(txt).width + 16;
-    ctx.fillStyle = "rgba(5,3,73,.85)";
-    ctx.beginPath();
-    ctx.roundRect(x - w / 2, y - 11, w, 22, 11);
-    ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.fillText(txt, x, y + 0.5);
+    if (nvLocked(z)) lockPill(ctx, z, "🔒 Ngày " + NV_LOCK[z].day, "rgba(5,3,73,.85)");
   }
 
   if (nvWalk && !target) {
@@ -126,4 +91,28 @@ export function drawQuest(ctx: CanvasRenderingContext2D, now: number): void {
     ctx.fill();
     ctx.restore();
   }
+}
+
+/** Where to draw a zone's lock label: above its door, or above its booth. */
+function lockPos(z: string): [number, number] | null {
+  const b = BUILD.find((q) => q.id === z);
+  if (b) return [b.dx, b.dy + 12];
+  const g = BOOTHS.find((q) => q.id === z);
+  if (g) return [g.fx, g.fy - 6];
+  const p = ARC_SPOTS.find((q) => q.id === z);
+  if (p) return [p.x, p.y - 30];
+  return z === "g6" ? [(HOP.x1 + HOP.x2) / 2, HOP.y1 + 20] : null;
+}
+
+function lockPill(ctx: CanvasRenderingContext2D, z: string, txt: string, bg: string): void {
+  const p = lockPos(z);
+  if (!p || !txt) return;
+  const [x, y] = p;
+  const w = ctx.measureText(txt).width + 18;
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.roundRect(x - w / 2, y - 12, w, 24, 12);
+  ctx.fill();
+  ctx.fillStyle = "#fff";
+  ctx.fillText(txt, x, y + 0.5);
 }

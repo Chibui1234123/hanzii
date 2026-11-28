@@ -6,25 +6,9 @@ import { useEffect, useState } from "react";
 import { ls } from "@/lib/storage";
 import { dstr } from "@/lib/helpers";
 import { usePlayer } from "@/stores/player";
-import { callHook, onHook } from "@/services/hooks";
+import { onHook } from "@/services/hooks";
 import { nvTasks, nvFinish, IC_QUEST } from "./tasks";
-
-/** community.js COMM (giờ học chung + mục tiêu tuần) — dữ liệu động qua hooks. */
-const COMM = { hour: [20, 21], goal: 1000 };
-
-interface GpInfo {
-  code: string;
-  name: string;
-}
-interface GpStats {
-  week_points: number;
-  goal: number;
-  active_today: number;
-  members: unknown[];
-}
-
-const qcomm =
-  "mt-1.5 hidden min-[821px]:flex flex-col gap-0.5 rounded-xl bg-[#EA0000]/[0.06] px-2.5 py-2 text-[13px]";
+import { NvInfoLines } from "./NvInfoLines";
 
 export function NvQuest() {
   const entered = usePlayer((s) => s.entered);
@@ -63,20 +47,12 @@ export function NvQuest() {
 
   if (!entered || scene !== 0) return null;
 
-  const sh = !!callHook<boolean>("studyHour");
-  const mates = callHook<number>("classMates") ?? 0;
-  const gp = callHook<GpInfo | null>("gpInfo");
-  const gs = gp && gp.code ? callHook<GpStats | undefined>("gpStats") : undefined;
-  const tot = callHook<number>("commTotal") ?? 0;
-  const wkPts = callHook<number>("wkPoints") ?? 0;
-  const cOk = !!callHook<boolean>("commOk");
-
   return (
     <nav
       aria-label="Mục tiêu hôm nay"
       className={`fixed left-3 top-[calc(84px+env(safe-area-inset-top,0px))] z-30 w-[min(260px,calc(100vw-24px))] rounded-2xl border border-white/55 bg-[rgba(255,248,236,.92)] px-2 py-1.5 text-[#050349] shadow-[0_10px_30px_rgba(15,20,35,.25)] backdrop-blur ${
         open ? "min-[821px]:rounded-[18px]" : "min-[821px]:rounded-full"
-      } max-[820px]:bottom-[calc(132px+env(safe-area-inset-bottom,0px))] max-[820px]:top-auto min-[821px]:left-auto min-[821px]:right-[196px] min-[821px]:top-[calc(16px+env(safe-area-inset-top,0px))] min-[821px]:w-auto min-[821px]:min-w-[330px] min-[821px]:max-w-[380px] min-[821px]:px-2.5 min-[821px]:py-1`}
+      } max-[820px]:bottom-[calc(150px+env(safe-area-inset-bottom,0px))] max-[820px]:top-auto min-[1140px]:left-auto min-[1140px]:right-[196px] min-[1140px]:top-[calc(16px+env(safe-area-inset-top,0px))] min-[821px]:w-auto min-[821px]:min-w-[330px] min-[821px]:max-w-[380px] min-[821px]:px-2.5 min-[821px]:py-1`}
     >
       <button
         type="button"
@@ -147,53 +123,7 @@ export function NvQuest() {
         </ol>
       )}
 
-      {open && (
-        <>
-          <div className={qcomm}>
-            <b className="font-bold">
-              {sh
-                ? "⏰ Giờ học chung đang diễn ra"
-                : `⏰ Giờ học chung ${COMM.hour[0]}:00–${COMM.hour[1]}:00`}
-            </b>
-            <span className="text-[#5B5A7A]">
-              {sh
-                ? `Học trong lớp cùng bạn khác: điểm x2${mates ? ` – ${mates} bạn đang học cùng` : ""}`
-                : "Học cùng bạn khác trong giờ này được điểm x2"}
-            </span>
-          </div>
-          {gp && gp.code && gs ? (
-            <div
-              role="button"
-              tabIndex={0}
-              onClick={() => callHook("openBoard", "nhom")}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") callHook("openBoard", "nhom");
-              }}
-              className={`${qcomm} cursor-pointer border-l-[3px] border-[#2E7D4F]`}
-            >
-              <b className="font-bold">👥 {gp.name || "Nhóm học"}</b>
-              <span className="text-[#5B5A7A]">
-                Tuần {Math.min(gs.week_points, gs.goal)}/{gs.goal} điểm – hôm nay {gs.active_today}/{gs.members.length || 1}{" "}
-                bạn đã học
-              </span>
-            </div>
-          ) : null}
-          <div className={qcomm}>
-            <b className="font-bold">🏮 Thử thách cả trường tuần này</b>
-            <span className="text-[#5B5A7A]">
-              {cOk
-                ? `${Math.min(tot, COMM.goal)}/${COMM.goal} điểm – bạn góp ${wkPts}`
-                : "Kết nối mạng để xem tiến độ chung"}
-            </span>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-[3px] bg-black/[0.08]">
-              <i
-                className="block h-full rounded-[3px] bg-[#EA0000]"
-                style={{ width: `${Math.min(100, (tot / COMM.goal) * 100)}%` }}
-              />
-            </div>
-          </div>
-        </>
-      )}
+      {open && <NvInfoLines />}
     </nav>
   );
 }

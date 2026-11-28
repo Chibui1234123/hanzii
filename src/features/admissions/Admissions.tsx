@@ -3,18 +3,17 @@ import { useState } from "react";
 import { CAMPUS } from "@/config/campus";
 import { useUi } from "@/stores/ui";
 import { vnd } from "@/lib/helpers";
+import { cardPriceText } from "@/lib/price";
 
 export function Admissions() {
   const close = useUi((s) => s.closeRoom);
-  const setAcad = useUi((s) => s.setAcad);
   const setBuy = useUi((s) => s.setBuyOpen);
   const [sent, setSent] = useState(false);
   const P = CAMPUS.prices;
 
   const go = (h: string) => () => {
     close();
-    setAcad(true); // NH.open(h) → academy view (stub page; hash ignored for now)
-    void h;
+    useUi.getState().openWebsite(h); // the only way to open the website (spec §10)
   };
 
   const plans: [string, string, string, [string, () => void][], boolean][] = [
@@ -33,7 +32,7 @@ export function Admissions() {
       true,
     ],
     [
-      "Thẻ học viên vĩnh viễn", vnd(P.campus) + ", trả một lần",
+      "Thẻ học viên vĩnh viễn", cardPriceText() + ", trả một lần",
       "Mở toàn bộ khuôn viên mãi mãi: mọi lớp và bài học, thư viện, khu vui chơi, tải giáo trình chuẩn bản PDF.",
       [["Mua thẻ học viên", () => setBuy(true)]], false,
     ],

@@ -4,7 +4,7 @@ import { usePlayer } from "@/stores/player";
 import { me } from "@/game/engine/state";
 import { speak } from "./tts";
 import { onHook } from "./hooks";
-import { sendMove } from "./presence/runtime";
+import { sendPresence } from "./presence/runtime";
 
 export const EMO: Record<string, string> = {
   wave: "你好! 👋",
@@ -38,7 +38,8 @@ export function sendEmote(k: string): void {
   if (k === "xiexie") speak("谢谢");
   if (k === "jiayou") speak("加油");
   emote(me, k);
-  sendMove(true); // action goes out with next presence broadcast
+  // spec §18.2 field `a` = {kind, time}: others play the same greeting
+  sendPresence({ a: { k, t: Date.now() } });
 }
 
 // remote emote events

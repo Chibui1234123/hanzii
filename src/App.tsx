@@ -8,7 +8,9 @@ import { BottomBar } from "@/components/hud/BottomBar";
 import { ProgressPill } from "@/components/hud/ProgressPill";
 import { Academy } from "@/components/hud/Academy";
 import { RoomDialog } from "@/components/dialogs/RoomDialog";
-import { BuyDialog } from "@/components/dialogs/BuyDialog";
+import { CAMPUS } from "@/config/campus";
+import { OwnerEye } from "@/components/hud/owner/OwnerEye";
+import { BuyDialog } from "@/components/dialogs/buy/BuyDialog";
 import { useUi } from "@/stores/ui";
 import { connectPresence } from "@/services/presence/runtime";
 import { callHook, registerHook } from "@/services/hooks";
@@ -44,11 +46,14 @@ function App() {
       <RoomDialog />
       <TdLayer />
       <BuyDialog />
+      <OwnerEye floating />
       <Toast />
       <Gate />
-      <div className="pointer-events-none fixed bottom-1.5 left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#050349] px-3 py-1 text-[12px] font-bold text-[#FFE7A8] opacity-90">
-        Bản mở khoá toàn bộ
-      </div>
+      {CAMPUS.unlockAll && (
+        <div className="pointer-events-none fixed bottom-1.5 left-1/2 z-40 -translate-x-1/2 rounded-full bg-[#050349] px-3 py-1 text-[12px] font-bold text-[#FFE7A8] opacity-90">
+          Bản mở khoá toàn bộ
+        </div>
+      )}
     </>
   );
 }

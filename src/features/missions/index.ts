@@ -56,7 +56,7 @@ import {
 } from "./core";
 import type { GtLesson } from "@/types/gt";
 import { MS_GLOSS } from "./data";
-import { MissionDialog } from "./MissionDialog";
+import { MissionDialog } from "./dialog/MissionDialog";
 
 /** msStart — open mission `id` in the room dialog (variant duo ≙ wb+duo). */
 export function msStart(id: string): void {

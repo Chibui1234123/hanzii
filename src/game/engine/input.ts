@@ -7,6 +7,7 @@ import { me, keys, setTarget, view } from "./state";
 import { classClick, pronClick, enterClick } from "./navigation";
 import { usePlayer } from "@/stores/player";
 import { useUi } from "@/stores/ui";
+import { walkTo } from "./pathfind";
 
 const KM: Record<string, string> = {
   ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d",
@@ -55,5 +56,6 @@ export function onWorldPointer(e: { clientX: number; clientY: number }): void {
   const wy = e.clientY / view.s + view.oy;
   if (me.sc === 1) return classClick(wx, wy);
   if (me.sc === 2) return pronClick(wx, wy);
+  if (me.sc === 0) return walkTo({ x: wx, y: wy }); // routes through the arcade gate (spec §3)
   setTarget({ x: wx, y: wy });
 }

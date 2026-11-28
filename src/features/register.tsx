@@ -7,12 +7,17 @@ import { registerHook, callHook, hasHook } from "@/services/hooks";
 import { useUi } from "@/stores/ui";
 import { me, keys, setTarget } from "@/game/engine/state";
 import { FLR } from "@/game/world/geometry";
-import { getCurLevel, driveUrl } from "@/lib/curriculum";
+import { getCurLevel } from "@/lib/curriculum";
+import { usePlayer } from "@/stores/player";
+import { dstr } from "@/lib/helpers";
 import { campusActive } from "@/services/entitlement";
 import { PER_DAY } from "@/lib/curriculum";
 import "@/features/pron"; // registers callHook("openPron") — pron.js Phòng phát âm
+import "@/features/gt/preload"; // preloads recorded voice for the open lesson (spec §19)
+import "@/features/prize/reminder"; // daily prize reminder toast (spec §16)
+import "@/services/sync/watch"; // load progress saved on another device when the tab comes back
 import { LessonList } from "./lesson/LessonList";
-import { Library } from "./library/Library";
+import { openArc } from "./arcade";
 import { Board } from "./board/Board";
 import { Progress } from "./progress/Progress";
 import { Lotus } from "./lotus/Lotus";
@@ -28,6 +33,7 @@ import "./td"; // td.js thách đấu: registers tdPanel/tdProg/tdActive/tdDone/
 import { registerGtLibraryHooks } from "./gt/library";
 import { registerGtCoreHooks } from "./gt/core";
 import { registerGtSceneHooks } from "./gt/scene";
+import { AdminPanel } from "./admin/AdminPanel";
 import { registerDuoHooks } from "./duo";
 
 let registered = false;
@@ -67,6 +73,10 @@ export function registerFeatureHooks(): void {
     openList();
   });
 
+  registerHook("openAdmin", () => {
+    open("管", "Quản trị", "Xác nhận chuyển khoản, tạo mã kích hoạt", <AdminPanel />);
+  });
+
   registerHook("openBoard", (tab?: unknown) => {
     open("🏆", "Bảng thành tích", "Huy hiệu, chuỗi ngày học và xếp hạng", <Board tab={tab as string | undefined} />);
   });
@@ -77,6 +87,7 @@ export function registerFeatureHooks(): void {
 
   registerHook("openLotus", () => {
     open("荷", "Hồ sen 荷塘", "Hai câu trong “荷塘月色” của Chu Tự Thanh (1927)", <Lotus />);
+    usePlayer.getState().award(`lotus:${dstr()}`, 2, "đọc bia hồ sen"); // spec §12.2
   });
 
   registerHook("openAI", () => {
@@ -84,12 +95,13 @@ export function registerFeatureHooks(): void {
   });
 
   registerHook("openGame", (id?: unknown) => {
+    if (openArc(String(id))) return; // g1–g6 + quay: lobby with 60 s / thách đấu / luyện (spec §13)
     const G = GAMES[String(id)];
     if (!G) return;
     open(G.mark, G.name, G.sub, <GameDialog id={String(id)} />);
   });
 
-  registerHook("openRoom", (id?: unknown, lv?: unknown) => {
+  registerHook("openRoom", (id?: unknown) => {
     const rid = String(id);
     if (rid === "lop") {
       useUi.getState().closeRoom();
@@ -98,7 +110,7 @@ export function registerFeatureHooks(): void {
       return;
     }
     if (rid === "thu") {
-      open("书", "Thư viện", "Tài liệu miễn phí, tài liệu trả phí và thẻ từ", <Library startLv={(lv as number) || getCurLevel()} />);
+      callHook("openLibShelf", 1); // GT library "Giáo trình" shelf (spec §9.1)
       return;
     }
     if (rid === "am") {
@@ -110,13 +122,7 @@ export function registerFeatureHooks(): void {
     }
   });
 
-  registerHook("openRoomLib", (lv?: unknown) => {
-    open("书", "Thư viện", "Tài liệu miễn phí, tài liệu trả phí và thẻ từ", <Library startLv={(lv as number) || getCurLevel()} />);
-  });
-
-  registerHook("driveOrLibrary", () => {
-    const u = driveUrl(getCurLevel());
-    if (u) window.open(u, "_blank", "noopener");
-    else open("书", "Thư viện", "Tài liệu miễn phí, tài liệu trả phí và thẻ từ", <Library startLv={getCurLevel()} />);
-  });
+  // spec §9: only the Giao tiếp library exists; the old HSK library is gone
+  registerHook("openRoomLib", () => callHook("openLibShelf", 1));
+  registerHook("driveOrLibrary", () => callHook("openLibShelf", 1));
 }

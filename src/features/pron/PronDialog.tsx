@@ -11,13 +11,13 @@ import { pyPlain, pySplit, TONES } from "@/lib/pinyin";
 import { speak } from "@/services/tts";
 import { callHook } from "@/services/hooks";
 import { campusActive } from "@/services/entitlement";
-import { C } from "@/config/campus";
 import { GT_ONLY, LVS, LVN } from "@/game/world/geometry";
 import { gtUnlocked } from "@/features/gt/core/state";
 import { Tabs } from "@/features/ui-bits";
 import { MV, TONE_TIP, animateMouth, mouthDraw, stopMouth, sylPlan } from "./mouth";
 import { pronDay, pronLessons, pronState, type PronLesson } from "./lessons";
 import { PronRecorder } from "./PronRecorder";
+import { cardPriceText } from "@/lib/price";
 
 interface Cur {
   w: Word;
@@ -184,7 +184,7 @@ export function PronDialog({ fixLv }: { fixLv?: number }) {
                 {`🔒 Bài ${les.n} mở sau ${les.n - openN} ngày nữa`}
               </b>
               <p className="mt-1 text-[13px] leading-relaxed text-[#5B5A7A]">
-                {`Bản miễn phí mở sẵn 3 bài và thêm 1 bài mỗi ngày. Thẻ học viên vĩnh viễn (${Number(C.prices.campus || 69000).toLocaleString("vi-VN")}đ, dùng vĩnh viễn) mở ngay tất cả bài.`}
+                {`Bản miễn phí mở sẵn 3 bài và thêm 1 bài mỗi ngày. Thẻ học viên vĩnh viễn (${cardPriceText()}, dùng vĩnh viễn) mở ngay tất cả bài.`}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 <button

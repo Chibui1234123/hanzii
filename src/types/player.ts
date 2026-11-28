@@ -38,6 +38,8 @@ export interface PlayerState {
   b?: string[] | string;
   /** accessory csv "hat,glasses,pet,tag" (gm shop) */
   ac?: string;
+  /** has Thẻ học viên: gold name frame + ★ (spec §18.1) */
+  vip?: boolean;
   /** study group code */
   gp?: string;
   /** speech bubble */

@@ -1,5 +1,5 @@
 /**
- * Bảng thành tích (hud.js `openBoard`) — badges, weekly league, group, online.
+ * Bảng thành tích (spec §12.3): Giải tuần (until 13/12), badges, weekly league, group, online.
  * League/group tabs delegate to community hooks (Phase 8).
  */
 import { useState } from "react";
@@ -7,10 +7,16 @@ import { usePlayer, stats, streak, BADGES } from "@/stores/player";
 import { usePresence } from "@/stores/presence";
 import { callHook } from "@/services/hooks";
 import { Tabs } from "../ui-bits";
+import { PrizeTab } from "../prize/PrizeTab";
+import { SCORING } from "./scoring";
+import { permActive } from "@/services/entitlement";
+import { prizeState } from "../prize/state";
+import { useSocial } from "../social/community/types";
 import type { ReactNode } from "react";
 
 export function Board({ tab }: { tab?: string }) {
-  const [t, setT] = useState(tab || "huy");
+  const showPrize = prizeState() !== "hidden";
+  const [t, setT] = useState(tab || (showPrize ? "giai" : "huy"));
   const points = usePlayer((s) => s.points);
   const S = stats();
 
@@ -30,6 +36,7 @@ export function Board({ tab }: { tab?: string }) {
       </div>
       <Tabs
         tabs={[
+          ...(showPrize ? ([["giai", "Giải tuần"]] as [string, string][]) : []),
           ["huy", "Huy hiệu"],
           ["tuan", "Hạng tuần"],
           ["nhom", "Nhóm học"],
@@ -38,6 +45,7 @@ export function Board({ tab }: { tab?: string }) {
         active={t}
         onPick={setT}
       />
+      {t === "giai" && <PrizeTab />}
       {t === "huy" && <BadgeGrid />}
       {t === "tuan" && (callHook<ReactNode>("weekBoard") ?? <CommunityNote />)}
       {t === "nhom" && (callHook<ReactNode>("gpRender") ?? <CommunityNote />)}
@@ -52,11 +60,13 @@ function CommunityNote() {
 
 function BadgeGrid() {
   const S = stats();
+  const pl = usePlayer.getState();
+  const ctx = { points: pl.points, words: pl.totalWords() };
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
       {BADGES.map((b) => {
         const ok = !!S.badges[b.id];
-        const [c, n] = b.v(S);
+        const [c, n] = b.v(S, ctx);
         return (
           <div key={b.id} className={`rounded-xl border p-3 text-center ${ok ? "border-[#E2B14A] bg-[#FFFBEF]" : "border-[#E4E5F0] opacity-60"}`}>
             <div className="text-2xl">{b.e}</div>
@@ -78,14 +88,15 @@ function BadgeGrid() {
 
 function OnlineList() {
   const others = usePresence((s) => s.others);
+  useSocial((s) => s.seq); // `others` is changed in place: redraw on every peer update
   const me = usePlayer((s) => s.me);
   const points = usePlayer((s) => s.points);
   const entered = usePlayer((s) => s.entered);
   const badgeCount = usePlayer((s) => s.badgeCount);
 
-  const rows: { n: string; c?: string; p: number; b: number; me?: boolean }[] = [];
-  others.forEach((o) => rows.push({ n: o.n, c: o.c, p: o.p || 0, b: Array.isArray(o.b) ? o.b.length : +(o.b || 0) }));
-  if (entered) rows.push({ n: me.n, c: me.c, p: points, b: badgeCount, me: true });
+  const rows: { n: string; c?: string; p: number; b: number; me?: boolean; vip?: boolean }[] = [];
+  others.forEach((o) => rows.push({ n: o.n, c: o.c, p: o.p || 0, b: Array.isArray(o.b) ? o.b.length : +(o.b || 0), vip: o.vip }));
+  if (entered) rows.push({ n: me.n, c: me.c, p: points, b: badgeCount, me: true, vip: permActive() });
   rows.sort((a, b) => b.p - a.p);
 
   return (
@@ -97,6 +108,7 @@ function OnlineList() {
             <span className="w-6 text-center">{i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</span>
             <span className="h-2.5 w-2.5 rounded-full" style={{ background: r.c || "#999" }} />
             <span className="flex-1 truncate">
+              {r.vip && <span className="mr-1 text-[#E2A400]" title="Thẻ học viên">★</span>}
               {r.n}
               {r.me ? " (bạn)" : ""}
             </span>
@@ -108,15 +120,7 @@ function OnlineList() {
       </ul>
       <h3 className="mb-1 text-[14px] font-bold text-[#050349]">Cách tích điểm</h3>
       <ul className="list-disc space-y-1 pl-5 text-[13px] text-[#3D3E5C]">
-        {[
-          "Điểm danh mỗi ngày: +5",
-          "Nghe đủ các từ mới trong ngày: +10 mỗi cấp",
-          "Kiểm tra nhanh: +2 mỗi câu đúng, một lần mỗi ngày mỗi cấp",
-          "Mở sách trong thư viện: +2 mỗi ngày",
-          "Mỗi trò chơi ở khu vui chơi: +5 lần đầu mỗi ngày",
-          "Trả lời đúng câu đố của Thầy Vương: +1 mỗi câu, tối đa 5 điểm mỗi ngày",
-          "Mỗi huy hiệu mới: +10",
-        ].map((t) => (
+        {SCORING.map((t) => (
           <li key={t}>{t}</li>
         ))}
       </ul>

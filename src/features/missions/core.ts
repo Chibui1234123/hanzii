@@ -30,6 +30,7 @@ import {
   type MsMission,
   type MsStep,
 } from "./data";
+import { GT_FREE, GT_NEED, gtUnlockRule, gtFreeLesson } from "@/lib/gt-unlock";
 
 /* ================= duo.js text helpers (needed by msTok/msGen) ================= */
 
@@ -141,8 +142,7 @@ export function gtPy(t: string): string {
 
 /* ================= gt-core.js helpers ================= */
 
-export const GT_FREE = 5;
-export const GT_NEED = 2;
+export { GT_FREE, GT_NEED };
 
 export function gtAllPaid(): boolean {
   return permActive();
@@ -264,7 +264,7 @@ export function gtStarCheck(n: number): void {
   if (gtStarLast[n] != null && k > gtStarLast[n]) {
     toast(
       `${gtStarTxt(k)} ${gtLabel(n)}` +
-        (n >= GT_FREE && k >= GT_NEED && GT_LESSONS[n + 1] ? ` – đã mở ${gtLabel(n + 1)}!` : ""),
+        (!gtFreeLesson(n + 1) && k >= GT_NEED && GT_LESSONS[n + 1] ? ` – đã mở ${gtLabel(n + 1)}!` : ""),
     );
   }
   gtStarLast[n] = k;
@@ -282,12 +282,12 @@ export function gtCheckDone(n: number): void {
 }
 
 export function gtUnlocked(i: number): boolean {
-  if (GT_LESSONS[i] && gtAllPaid()) return true;
-  return (
-    !!GT_LESSONS[i] &&
-    (i <= GT_FREE || gtStars(i - 1) >= GT_NEED) &&
-    (!callHook("gmGateOf", i - 1) || !!callHook("gmGatePassed", i - 1))
-  );
+  return gtUnlockRule(i, {
+    has: (j) => !!GT_LESSONS[j],
+    paid: gtAllPaid,
+    stars: gtStars,
+    gateBlocks: (j) => !!callHook("gmGateOf", j) && !callHook("gmGatePassed", j),
+  });
 }
 
 /* ================= missions.js pure functions ================= */
