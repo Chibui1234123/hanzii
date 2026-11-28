@@ -10,7 +10,8 @@ import { prizeState } from "@/features/prize/state";
 import { useArc, ARC_GOAL, openArcBox } from "./locks";
 
 const COMM = { hour: [20, 21], goal: 1000 };
-const qcomm = "mt-1.5 hidden min-[821px]:flex flex-col gap-0.5 rounded-xl bg-[#EA0000]/[0.06] px-2.5 py-2 text-[13px]";
+// shown on phones too (28/11 request; v79 hid them ≤ 820 px)
+const qcomm = "mt-1.5 flex flex-col gap-0.5 rounded-xl bg-[#EA0000]/[0.06] px-2.5 py-2 text-[13px]";
 const fmt = (n: number) => n.toLocaleString("vi-VN");
 
 interface GpInfo {

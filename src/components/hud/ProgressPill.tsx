@@ -90,7 +90,7 @@ export function ProgressPill() {
       type="button"
       onClick={() => callHook("openRoadmap")}
       title="Mở lộ trình 55 bài"
-      className="fixed bottom-3 right-3 z-40 w-[210px] max-[820px]:bottom-[72px] max-[820px]:w-[170px] rounded-2xl bg-[#050349]/90 p-2.5 text-left shadow-lg max-[350px]:hidden"
+      className="fixed bottom-3 right-3 z-40 w-[min(210px,45vw)] rounded-2xl bg-[#050349]/90 p-2.5 text-left shadow-lg max-[820px]:bottom-[calc(72px+env(safe-area-inset-bottom,0px))]"
     >
       <span className="block whitespace-pre-line text-[11px] font-semibold leading-snug text-white">{txt}</span>
       <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-white/20">

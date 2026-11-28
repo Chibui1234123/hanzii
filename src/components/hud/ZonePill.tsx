@@ -10,7 +10,7 @@ export function ZonePill() {
   const entered = usePlayer((s) => s.entered);
   if (!entered || !zone) return null;
   return (
-    <div className="fixed left-1/2 top-[60px] z-40 -translate-x-1/2 min-[1140px]:top-3 rounded-full bg-[#050349]/90 px-4 py-1.5 text-[13px] font-semibold text-white shadow-lg">
+    <div className="fixed left-1/2 top-[calc(74px+env(safe-area-inset-top,0px))] z-40 -translate-x-1/2 rounded-full bg-[#050349]/90 px-4 py-1.5 text-[13px] font-semibold text-white shadow-lg">
       {ZONES[zone] || zone}
     </div>
   );

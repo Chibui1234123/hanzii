@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { getAsLearner, isOwnerAccount, onEntChange, setAsLearner } from "@/services/entitlement";
 import { toast } from "@/stores/ui";
+import { CHIP_GOLD, CHIP_ICON } from "../chip";
 
 export function OwnerEye({ floating = false }: { floating?: boolean }) {
   const [, tick] = useState(0);
@@ -23,7 +24,11 @@ export function OwnerEye({ floating = false }: { floating?: boolean }) {
       aria-label={label}
       title={label}
       aria-pressed={!learner}
-      className={`${floating ? "fixed left-3 top-20 z-40 grid shadow-lg md:hidden" : "hidden md:grid"} h-9 w-9 place-items-center rounded-full ${learner ? "bg-[#050349]/90 text-white md:bg-white/15" : "bg-[#E2B14A] text-[#050349]"}`}
+      className={
+        floating
+          ? `fixed left-3 top-[calc(76px+env(safe-area-inset-top,0px))] z-40 grid h-10 w-10 place-items-center rounded-full shadow-lg md:hidden ${learner ? "bg-[#050349]/90 text-white" : "bg-[#E2B14A] text-[#050349]"}`
+          : `max-md:!hidden ${learner ? CHIP_ICON : `${CHIP_GOLD} px-0`}`
+      }
     >
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />

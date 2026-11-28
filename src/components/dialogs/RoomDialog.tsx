@@ -3,6 +3,7 @@
  * Feature components render into `room.body`; variant applies the
  * original class hooks (wb = lesson whiteboard, duo = challenge mode).
  */
+import { SHEET_BODY, SHEET_CLOSE, SHEET_HEAD, SHEET_OVERLAY, SHEET_PANEL, SHEET_SUB, SHEET_TITLE } from "./sheet";
 import { useEffect } from "react";
 import { useUi } from "@/stores/ui";
 
@@ -23,7 +24,7 @@ export function RoomDialog() {
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-3"
+      className={SHEET_OVERLAY}
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) closeRoom();
       }}
@@ -31,30 +32,28 @@ export function RoomDialog() {
       <div
         role="dialog"
         aria-labelledby="roomTitle"
-        className={`flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-2xl ${
+        className={`${SHEET_PANEL} ${
           room.variant === "wb" ? "max-w-4xl" : room.variant === "duo" ? "max-w-2xl" : "max-w-xl"
         }`}
       >
-        <div className="flex items-center gap-3 border-b border-[#E4E5F0] bg-[#050349] px-4 py-3 text-white">
+        <div className={SHEET_HEAD}>
           <div className="font-['Noto_Serif_SC',serif] text-2xl font-semibold text-[#E2B14A]">{room.mark}</div>
           <div className="min-w-0 flex-1">
-            <h2 id="roomTitle" className="truncate text-[16px] font-bold">
+            <h2 id="roomTitle" className={SHEET_TITLE}>
               {room.title}
             </h2>
-            <p className="truncate text-[12px] text-white/70">{room.sub}</p>
+            <p className={SHEET_SUB}>{room.sub}</p>
           </div>
           <button
             type="button"
             onClick={closeRoom}
             aria-label={room.variant === "wb" ? "Về lớp" : "Đóng"}
-            className={`grid h-8 place-items-center rounded-full leading-none text-white/80 hover:bg-white/15 ${
-              room.variant === "wb" ? "px-3 text-[13px] font-semibold" : "w-8 text-xl"
-            }`}
+            className={`${SHEET_CLOSE} ${room.variant === "wb" ? "px-3 text-[13px] font-semibold" : "text-xl"}`}
           >
             {room.variant === "wb" ? "← Về lớp" : "×"}
           </button>
         </div>
-        <div key={room.key} data-room-body className="flex-1 overflow-y-auto p-4">
+        <div key={room.key} data-room-body className={SHEET_BODY}>
           {room.body}
         </div>
       </div>

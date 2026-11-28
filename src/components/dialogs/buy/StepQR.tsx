@@ -29,22 +29,27 @@ export function StepQR({ amount, note }: { amount: number; note: string }) {
     <li>
       <b>Bước 2 – Quét mã để chuyển khoản</b>
       <p className="text-[13px] text-[#5C5E80]">Mở app ngân hàng, quét mã. Số tiền và nội dung đã điền sẵn.</p>
-      <div className="mt-2 flex flex-wrap gap-4">
+      {/* responsive: the details keep a readable width and drop under the QR when space is short (28/11) */}
+      <div className="mt-2 flex flex-wrap items-start justify-center gap-4">
         {qr ? (
-          <img src={qr} alt={"Mã VietQR chuyển khoản " + vndOf(amount)} className="h-[150px] w-[150px] rounded-lg border border-[#E4E5F0]" />
+          <img src={qr} alt={"Mã VietQR chuyển khoản " + vndOf(amount)} className="aspect-square w-[min(160px,60vw)] rounded-lg border border-[#E4E5F0]" />
         ) : (
-          <div className="grid h-[150px] w-[150px] place-items-center rounded-lg border border-[#E4E5F0] p-2 text-center text-[12px] text-[#5C5E80]">
-            Không tạo được QR, chuyển tay theo thông tin bên cạnh
+          <div className="grid aspect-square w-[min(160px,60vw)] place-items-center rounded-lg border border-[#E4E5F0] p-2 text-center text-[12px] text-[#5C5E80]">
+            Không tạo được QR, chuyển tay theo thông tin bên dưới
           </div>
         )}
-        <dl className="min-w-0 flex-1 space-y-1.5 text-[13px]">
+        <dl className="min-w-[min(100%,15rem)] flex-1 divide-y divide-[#EFF1F8] text-[13px]">
           {rows.map(([k, v, cp]) => (
-            <div key={k} className="flex items-baseline gap-1.5">
-              <dt className="w-[110px] shrink-0 text-[#8A8FA8]">{k}</dt>
-              <dd className="flex min-w-0 items-center gap-1 font-medium">
-                <span className="break-all">{v}</span>
+            <div key={k} className="flex flex-wrap items-center gap-x-2 gap-y-0.5 py-1.5">
+              <dt className="w-[6.5rem] shrink-0 text-[#8A8FA8]">{k}</dt>
+              <dd className="flex min-w-[min(100%,9rem)] flex-1 items-center justify-between gap-2 font-medium">
+                <span className={`[overflow-wrap:anywhere] ${k === "Nội dung" ? "rounded-md bg-[#FFF8EC] px-1.5 py-0.5 font-mono text-[12.5px] font-bold text-[#A61E22]" : ""}`}>{v}</span>
                 {cp && (
-                  <button type="button" onClick={() => copyText(v, k.toLowerCase())} className="rounded bg-[#EFF1F8] px-1.5 py-0.5 text-[11px] font-semibold text-[#050349]">
+                  <button
+                    type="button"
+                    onClick={() => copyText(v, k.toLowerCase())}
+                    className="min-h-8 shrink-0 rounded-lg bg-[#EFF1F8] px-2.5 text-[12px] font-semibold text-[#050349] pointer-coarse:min-h-9"
+                  >
                     Chép
                   </button>
                 )}

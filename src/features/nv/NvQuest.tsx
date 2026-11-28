@@ -1,6 +1,7 @@
 /**
  * Widget "Mục tiêu hôm nay" (nv-quest.js `nvPaint` + #quest nav).
  * Repaint: 4s interval + hook "nvPaint" + storage("nowhanzi-learner-v1").
+ * Phones (≤ 820 px): bottom sheet / small button (NvQuestPhone); larger screens: this box.
  */
 import { useEffect, useState } from "react";
 import { ls } from "@/lib/storage";
@@ -9,11 +10,16 @@ import { usePlayer } from "@/stores/player";
 import { onHook } from "@/services/hooks";
 import { nvTasks, nvFinish, IC_QUEST } from "./tasks";
 import { NvInfoLines } from "./NvInfoLines";
+import { NvTaskList } from "./NvTaskList";
+import { NvQuestPhone } from "./NvQuestPhone";
+import { useMedia } from "@/lib/useMedia";
 
 export function NvQuest() {
   const entered = usePlayer((s) => s.entered);
   const scene = usePlayer((s) => (s.meSeq, s.me.sc));
-  const [open, setOpen] = useState(false);
+  // open on every login / reload (28/11); the learner can close it
+  const [open, setOpen] = useState(true);
+  const phone = useMedia("(max-width: 820px)");
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -46,83 +52,34 @@ export function NvQuest() {
   }, [entered, n, ts.length]);
 
   if (!entered || scene !== 0) return null;
+  if (phone) return <NvQuestPhone ts={ts} n={n} cur={cur} open={open} setOpen={setOpen} />;
 
   return (
     <nav
       aria-label="Mục tiêu hôm nay"
-      className={`fixed left-3 top-[calc(84px+env(safe-area-inset-top,0px))] z-30 w-[min(260px,calc(100vw-24px))] rounded-2xl border border-white/55 bg-[rgba(255,248,236,.92)] px-2 py-1.5 text-[#050349] shadow-[0_10px_30px_rgba(15,20,35,.25)] backdrop-blur ${
-        open ? "min-[821px]:rounded-[18px]" : "min-[821px]:rounded-full"
-      } max-[820px]:bottom-[calc(150px+env(safe-area-inset-bottom,0px))] max-[820px]:top-auto min-[1140px]:left-auto min-[1140px]:right-[196px] min-[1140px]:top-[calc(16px+env(safe-area-inset-top,0px))] min-[821px]:w-auto min-[821px]:min-w-[330px] min-[821px]:max-w-[380px] min-[821px]:px-2.5 min-[821px]:py-1`}
+      className={`fixed left-3 top-[calc(84px+env(safe-area-inset-top,0px))] z-30 w-auto min-w-[330px] max-w-[380px] border border-white/55 bg-[rgba(255,248,236,.92)] px-2.5 py-1 text-[#050349] shadow-[0_10px_30px_rgba(15,20,35,.25)] backdrop-blur min-[1140px]:left-auto min-[1140px]:right-[196px] min-[1140px]:top-[calc(16px+env(safe-area-inset-top,0px))] ${
+        open ? "max-h-[calc(100dvh-120px)] overflow-y-auto overscroll-contain rounded-[18px]" : "rounded-full"
+      }`}
     >
       <button
         type="button"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
-        className="flex min-h-[40px] w-full cursor-pointer items-center justify-between gap-2 px-1.5 py-0.5 min-[821px]:min-h-[46px] min-[821px]:gap-3"
+        onClick={() => setOpen(!open)}
+        className="flex min-h-[46px] w-full cursor-pointer items-center justify-between gap-3 px-1.5 py-0.5"
       >
         <em className="inline-grid place-items-center text-[#7A4E3A] not-italic">{IC_QUEST}</em>
-        <b className="mr-auto font-bold min-[821px]:mr-0">Mục tiêu hôm nay</b>
+        <b className="font-bold">Mục tiêu hôm nay</b>
         <span className="px-0.5 text-[13px] font-extrabold">
           {n}/{ts.length}
         </span>
-        <s className="hidden items-center gap-[5px] no-underline min-[821px]:inline-flex">
+        <s className="inline-flex items-center gap-[5px] no-underline">
           {ts.map((x) => (
-            <u
-              key={x.k}
-              className={`block h-[9px] w-[9px] rounded-full no-underline ${x.done ? "bg-[#EA0000]" : "bg-black/25"}`}
-            />
+            <u key={x.k} className={`block h-[9px] w-[9px] rounded-full no-underline ${x.done ? "bg-[#EA0000]" : "bg-black/25"}`} />
           ))}
         </s>
         <i className="ml-0.5 not-italic text-[#5B5A7A]">{open ? "▴" : "›"}</i>
       </button>
-
-      {!open &&
-        (cur ? (
-          <button
-            type="button"
-            onClick={() => cur.go()}
-            className="mt-1 flex min-h-[44px] w-full items-center gap-2 rounded-[10px] border border-[#EA0000] bg-[#FFF8EC] px-2.5 py-1.5 text-left text-[13px] font-semibold min-[821px]:hidden"
-          >
-            <span className="inline-grid shrink-0 place-items-center text-[#EA0000]">{cur.ic}</span>
-            {cur.t}
-          </button>
-        ) : (
-          <small className="block px-1.5 py-1 text-[12px] font-bold text-[#1F7A4D] min-[821px]:hidden">
-            ✓ Hôm nay đã xong, hẹn mai!
-          </small>
-        ))}
-
-      {open && (
-        <ol className="my-1 flex list-none flex-col gap-1.5 p-0">
-          {ts.map((x) => {
-            const now = x === cur;
-            return (
-              <li key={x.k}>
-                <button
-                  type="button"
-                  disabled={x.done}
-                  onClick={() => x.go()}
-                  className={`flex min-h-[44px] w-full items-center gap-2 rounded-[10px] border border-[#E3DACB] bg-[#FFF8EC] px-2.5 py-1.5 text-left text-[13px] font-semibold ${
-                    x.done
-                      ? "cursor-default line-through opacity-55"
-                      : now
-                        ? "border-[#EA0000] shadow-[0_0_0_2px_rgba(234,0,0,.15)]"
-                        : ""
-                  }`}
-                >
-                  <span
-                    className={`inline-grid shrink-0 place-items-center ${x.done ? "" : "text-[#EA0000]"}`}
-                  >
-                    {x.done ? "✓" : x.ic}
-                  </span>
-                  {x.t}
-                </button>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-
+      {open && <NvTaskList ts={ts} cur={cur} />}
       {open && <NvInfoLines />}
     </nav>
   );

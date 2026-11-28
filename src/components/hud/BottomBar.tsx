@@ -91,7 +91,7 @@ export function BottomBar() {
       )}
 
       {scene === 0 && (
-        <p className="pointer-events-none fixed bottom-1 left-3 hidden max-w-[300px] text-[11px] font-medium text-white/80 md:block">
+        <p className="pointer-events-none fixed bottom-1 left-3 hidden max-w-[300px] text-[11px] font-medium text-white/80 md:pointer-fine:block">
           Đi: phím mũi tên hoặc W A S D, hoặc bấm vào sân. Đi tới cửa là vào hoặc ra phòng ngay.
         </p>
       )}

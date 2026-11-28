@@ -2,6 +2,7 @@
  * "Thẻ học viên vĩnh viễn" buy dialog (spec §17.1): status, price by date,
  * 7 benefits, 3 steps (Fanpage → VietQR → activation code), owner codes.
  */
+import { SHEET_BODY, SHEET_CLOSE, SHEET_HEAD, SHEET_OVERLAY, SHEET_PANEL, SHEET_SUB, SHEET_TITLE } from "../sheet";
 import { useEffect, useState } from "react";
 import { getEnt, isOwner, isOwnerAccount, onEntChange, payNote, payRef } from "@/services/entitlement";
 import { discAllowed } from "@/lib/price";
@@ -48,19 +49,19 @@ export function BuyDialog() {
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/40 p-3" onPointerDown={(e) => e.target === e.currentTarget && setBuy(false)}>
-      <div role="dialog" aria-labelledby="buyTitle" className="flex max-h-[92vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
-        <div className="flex items-center gap-3 border-b border-[#E4E5F0] bg-[#050349] px-4 py-3 text-white">
+    <div className={SHEET_OVERLAY} onPointerDown={(e) => e.target === e.currentTarget && setBuy(false)}>
+      <div role="dialog" aria-labelledby="buyTitle" className={`${SHEET_PANEL} max-w-xl`}>
+        <div className={SHEET_HEAD}>
           <div className="font-['Noto_Serif_SC',serif] text-2xl font-semibold text-[#E2B14A]">钥</div>
           <div className="min-w-0 flex-1">
-            <h2 id="buyTitle" className="text-[16px] font-bold">Thẻ học viên vĩnh viễn</h2>
-            <p className="text-[12px] text-white/70">Trả một lần, mở toàn bộ khuôn viên mãi mãi</p>
+            <h2 id="buyTitle" className={SHEET_TITLE}>Thẻ học viên vĩnh viễn</h2>
+            <p className={SHEET_SUB}>Trả một lần, mở toàn bộ khuôn viên mãi mãi</p>
           </div>
-          <button type="button" onClick={() => setBuy(false)} aria-label="Đóng" className="grid h-9 w-9 place-items-center rounded-full text-xl text-white/80 hover:bg-white/15">
+          <button type="button" onClick={() => setBuy(false)} aria-label="Đóng" className={`${SHEET_CLOSE} text-xl`}>
             ×
           </button>
         </div>
-        <div className="flex-1 space-y-4 overflow-y-auto p-4">
+        <div className={`${SHEET_BODY} space-y-4`}>
           {owned && <p className="text-[13px] font-semibold text-[#2E7D4F]">✓ Thẻ học viên: đã có, dùng vĩnh viễn</p>}
           <PriceBlock price={price} />
           <ol className="space-y-4 text-[14px]">

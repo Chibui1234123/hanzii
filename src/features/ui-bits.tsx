@@ -2,7 +2,7 @@
  * Shared feature-UI atoms (ui.js `hzBtn`/`hzSpan`/`wordRow`/`pyOf`).
  * Hanzi + pinyin stacked labels, speaker buttons, word list rows.
  */
-import type { CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import type { Word } from "@/types/lesson";
 import { LEVELS } from "@/data/curriculum";
 import { speak } from "@/services/tts";
@@ -106,10 +106,22 @@ export function SectH({ title, tag, ok }: { title: string; tag?: string; ok?: bo
   );
 }
 
-/** Tab strip (tabs). */
+/**
+ * Tab strip (tabs). One line on every screen (28/11): labels never wrap; the
+ * row scrolls sideways when it does not fit, and the chosen tab scrolls into view.
+ */
 export function Tabs({ tabs, active, onPick }: { tabs: [string, string][]; active: string; onPick: (k: string) => void }) {
+  const row = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = row.current?.querySelector<HTMLElement>('[aria-selected="true"]');
+    el?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [active]);
   return (
-    <div className="mb-3 flex gap-1.5 border-b border-[#E4E5F0] pb-2" role="tablist">
+    <div
+      ref={row}
+      className="-mx-1 mb-3 flex gap-1.5 overflow-x-auto overscroll-x-contain border-b border-[#E4E5F0] px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      role="tablist"
+    >
       {tabs.map(([k, t]) => (
         <button
           key={k}
@@ -117,7 +129,7 @@ export function Tabs({ tabs, active, onPick }: { tabs: [string, string][]; activ
           role="tab"
           aria-selected={k === active}
           onClick={() => onPick(k)}
-          className={`rounded-full px-3 py-1.5 text-[13px] font-semibold ${k === active ? "bg-[#050349] text-white" : "text-[#5B5A7A] hover:bg-[#EFF1F8]"}`}
+          className={`min-h-9 shrink-0 whitespace-nowrap rounded-full px-3 text-[13px] font-semibold pointer-coarse:min-h-10 ${k === active ? "bg-[#050349] text-white" : "text-[#5B5A7A] hover:bg-[#EFF1F8]"}`}
         >
           {t}
         </button>

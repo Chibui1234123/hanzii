@@ -8,6 +8,7 @@ import { useGm } from "@/stores/gm";
 import { onHook } from "@/services/hooks";
 import { gmStreak, gmToday, onGmPaint } from "../state";
 import { openGM } from "./GmPanel";
+import { CHIP } from "@/components/hud/chip";
 
 export function GmButton() {
   const entered = usePlayer((s) => s.entered);
@@ -38,7 +39,7 @@ export function GmButton() {
       onClick={() => openGM()}
       aria-label={`Chuỗi ${s} ngày, mục tiêu hôm nay ${done ? "đã xong" : "chưa xong"}. Mở hồ sơ và cửa hàng`}
       title="Hồ sơ – chuỗi ngày – cửa hàng"
-      className="relative ml-1 flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[13px] font-bold hover:bg-white/25"
+      className={`relative ${CHIP}`}
     >
       <span className={done ? "" : "opacity-60 grayscale"}>🔥</span>
       <b>{s}</b>

@@ -18,12 +18,14 @@ export interface GreetItem {
 }
 
 export const greetQ: GreetItem[] = [];
+/** Newcomers skipped ("Để sau" / timed out) this session: not asked again (28/11). */
+export const greetSkipped = new Set<string>();
 
 const greeted = () => ls.getJSON<string[]>("nh:greeted", []) || [];
 
 function queueNewbie(o: CommPeer): void {
   const tok = o.newbie_token!;
-  if (greeted().includes(tok) || greetQ.some((x) => x.token === tok)) return;
+  if (greeted().includes(tok) || greetSkipped.has(tok) || greetQ.some((x) => x.token === tok)) return;
   greetQ.push({ token: tok, name: o.n });
   emitHook("commGreet");
 }
