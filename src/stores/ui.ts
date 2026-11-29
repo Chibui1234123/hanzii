@@ -2,7 +2,7 @@ import { create } from "zustand";
 import type { ReactNode } from "react";
 
 /** Room dialog variants (dialog#room classlist in the original). */
-export type RoomVariant = "default" | "wb" | "duo";
+export type RoomVariant = "default" | "wb" | "duo" | "admin";
 
 export interface RoomState {
   open: boolean;

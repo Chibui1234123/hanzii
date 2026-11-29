@@ -95,8 +95,9 @@ function OnlineList() {
   const badgeCount = usePlayer((s) => s.badgeCount);
 
   const rows: { n: string; c?: string; p: number; b: number; me?: boolean; vip?: boolean }[] = [];
-  others.forEach((o) => rows.push({ n: o.n, c: o.c, p: o.p || 0, b: Array.isArray(o.b) ? o.b.length : +(o.b || 0), vip: o.vip }));
-  if (entered) rows.push({ n: me.n, c: me.c, p: points, b: badgeCount, me: true, vip: permActive() });
+  // admins are not players: left out of the ranking (008_admin.sql)
+  others.forEach((o) => !(o as { ad?: boolean }).ad && rows.push({ n: o.n, c: o.c, p: o.p || 0, b: Array.isArray(o.b) ? o.b.length : +(o.b || 0), vip: o.vip }));
+  if (entered && !callHook("isAdminAccount")) rows.push({ n: me.n, c: me.c, p: points, b: badgeCount, me: true, vip: permActive() });
   rows.sort((a, b) => b.p - a.p);
 
   return (

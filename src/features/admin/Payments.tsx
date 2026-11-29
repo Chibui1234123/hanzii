@@ -24,6 +24,7 @@ export function Payments() {
       setRows(await adminPayments(all ? null : "pending"));
     } catch (e) {
       setErr((e as Error).message);
+      setRows([]); // was left "Đang tải…" forever after an error
     }
   }, [all]);
   useEffect(() => {

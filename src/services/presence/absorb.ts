@@ -63,6 +63,7 @@ export function absorb(p: PeerInfo, quiet?: boolean, into?: Map<string, PlayerSt
   o.ac = ac;
   o.p = pv;
   o.vip = pr.vip === true;
+  (o as { ad?: boolean }).ad = pr.ad === true; // admin: left out of boards
   emitHook("commAbsorb", o, pr);
 
   // cdq quiz state

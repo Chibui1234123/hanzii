@@ -33,7 +33,7 @@ export function RoomDialog() {
         role="dialog"
         aria-labelledby="roomTitle"
         className={`${SHEET_PANEL} ${
-          room.variant === "wb" ? "max-w-4xl" : room.variant === "duo" ? "max-w-2xl" : "max-w-xl"
+          room.variant === "admin" ? "max-w-6xl" : room.variant === "wb" ? "max-w-4xl" : room.variant === "duo" ? "max-w-2xl" : "max-w-xl"
         }`}
       >
         <div className={SHEET_HEAD}>

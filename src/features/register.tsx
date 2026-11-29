@@ -38,7 +38,7 @@ import { registerDuoHooks } from "./duo";
 
 let registered = false;
 
-function open(mark: string, title: string, sub: string, body: ReactNode, variant?: "wb" | "duo"): void {
+function open(mark: string, title: string, sub: string, body: ReactNode, variant?: "wb" | "duo" | "admin"): void {
   keys.clear();
   setTarget(null);
   useUi.getState().openRoom({ mark, title, sub, body, variant: variant ?? "default" });
@@ -74,7 +74,7 @@ export function registerFeatureHooks(): void {
   });
 
   registerHook("openAdmin", () => {
-    open("管", "Quản trị", "Xác nhận chuyển khoản, tạo mã kích hoạt", <AdminPanel />);
+    open("管", "Quản trị", "Thống kê, học viên, thanh toán, giải tuần", <AdminPanel />, "admin");
   });
 
   registerHook("openBoard", (tab?: unknown) => {

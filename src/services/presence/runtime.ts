@@ -58,6 +58,7 @@ export function sendMove(force?: boolean): void {
       gp: (callHook<string>("gpCode") as string) || "",
       u: ls.get("nh:uid") || "",
       vip: permActive(),
+      ad: callHook("isAdminAccount") === true,
       ao: callHook<boolean>("arcMine") === true,
       ...extra,
     }),

@@ -51,8 +51,9 @@ export function commDocs(): HvDoc[] {
     seen.add(k);
     docs.push({ ...h, id: k });
   };
-  if (usePlayer.getState().entered) push(myHvDoc(), cuidNow() || "me");
+  if (usePlayer.getState().entered && !callHook("isAdminAccount")) push(myHvDoc(), cuidNow() || "me");
   usePresence.getState().others.forEach((o) => {
+    if ((o as { ad?: boolean }).ad) return; // admins are left out of boards
     const h = (o as CommPeer).hv;
     if (h) push(h, (o as CommPeer).peer_uid || h.id || "");
   });
@@ -77,7 +78,7 @@ export const resetSyncSig = () => {
 
 /** Publish my row (2.5 s merge, skip if unchanged). */
 export function commSync(): void {
-  if (!usePlayer.getState().entered) return;
+  if (!usePlayer.getState().entered || callHook("isAdminAccount")) return; // admins publish no score card
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => {
     const d = myHvDoc();

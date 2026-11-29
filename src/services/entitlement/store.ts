@@ -8,7 +8,7 @@
 import { CAMPUS } from "@/config/campus";
 import { now } from "@/lib/clock";
 import { ls } from "@/lib/storage";
-import { emitHook } from "../hooks";
+import { emitHook, registerHook } from "../hooks";
 
 const KEY = "nh:ent";
 const ASL = "nh:asl";
@@ -34,6 +34,8 @@ export function saveEnt(e: Entitlement): void {
 
 /** Owner signed in (server-confirmed). */
 export const isOwnerAccount = () => owner;
+/** Admins are not players (008_admin.sql): no points, not on boards. */
+registerHook("isAdminAccount", () => owner);
 export function setOwner(v: boolean): void {
   owner = v;
   notifyEnt();

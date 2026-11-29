@@ -48,6 +48,7 @@ export const usePlayer = create<PlayerStore>((set, get) => {
   /** Add points (after the ledger check). Returns the amount actually given. */
   const gain = (n: number, why: string): number => {
     if (n <= 0) return 0;
+    if (callHook("isAdminAccount")) return 0; // admins are not players (008_admin.sql)
     // close the ISO week before adding, so new points count for the new week
     callHook("wkRoll");
     const mul = studyHourMul();
