@@ -1,8 +1,7 @@
-/** "Nhắn NowHanzi" dialog (spec §17.3): advice card + price/discount card by date. */
+/** "Nhắn NowHanzi" dialog (spec §17.3): advice card + discount-code card (launch price removed 30/11). */
 import { keys, setTarget } from "@/game/engine/state";
 import { useUi, toast } from "@/stores/ui";
-import { CAMPUS } from "@/config/campus";
-import { isLaunch, nhCardPrice, vndOf } from "@/lib/price";
+import { nhCardPrice, vndOf } from "@/lib/price";
 import { NhIcon } from "../bits";
 import { FB_CODE, FB_OFF, FB_URL, fbGo, fbStat, fbText } from "./core";
 
@@ -20,22 +19,6 @@ export function fbOpen(src = "menu"): void {
     body: <FbView src={src} />,
     variant: "default",
   });
-}
-
-function PriceCard() {
-  const p = nhCardPrice();
-  return (
-    <div className={card}>
-      <NhIcon k="gift" cls="navy" />
-      <b className="text-[15px] text-[#14213D]">{`Giá mở màn ${vndOf(p.amount)} thẻ vĩnh viễn`}</b>
-      <small className="text-[12px] text-[#5B5A7A]">
-        {`Đến hết 30/11, còn ${p.daysLeft} ngày. Sau đó thẻ ${vndOf(CAMPUS.launch.regular)}.`}
-      </small>
-      <button type="button" className={`${mainBtn} bg-[#050349]`} onClick={() => useUi.getState().setBuyOpen(true)}>
-        Mua thẻ giá mở màn
-      </button>
-    </div>
-  );
 }
 
 function CodeCard({ src }: { src: string }) {
@@ -75,7 +58,7 @@ function FbView({ src }: { src: string }) {
             Nhắn qua Messenger
           </button>
         </div>
-        {isLaunch() ? <PriceCard /> : <CodeCard src={src} />}
+        <CodeCard src={src} />
       </div>
       <a className="mt-3 inline-block text-[13px] font-semibold text-[#5B5A7A] underline" href={FB_URL} target="_blank" rel="noopener" onClick={() => fbStat(src, "c")}>
         Xem Fanpage Tiếng Trung NowHanzi ↗

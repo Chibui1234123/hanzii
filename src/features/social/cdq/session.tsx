@@ -1,5 +1,4 @@
 /** One game at a table (spec §11.1–11.2): start (bots fill to 2 opponents), answers, end ranking and campus points +3/+5/+8. */
-import { isLaunch } from "@/lib/price";
 import { me, keys, setTarget } from "@/game/engine/state";
 import { usePlayer } from "@/stores/player";
 import { useUi } from "@/stores/ui";
@@ -92,10 +91,7 @@ export function cdqFinish(): void {
   usePlayer.getState().award(`cdq:${cdq.seed}`, pts, rank === 1 ? "thắng ở Nhà sinh hoạt" : "chơi ở Nhà sinh hoạt");
   if (rank === 1) {
     try {
-      // spec §17.3: before 1/12 the win card must not mention the discount code
-      const msg = isLaunch()
-        ? "Bạn vừa thắng ở Nhà sinh hoạt! Nhắn NowHanzi để được giáo viên tư vấn lộ trình 1-1 miễn phí nhé."
-        : "Bạn vừa thắng ở Nhà sinh hoạt! Nhắn NowHanzi nhận mã giảm 20.000đ Thẻ học viên vĩnh viễn nhé.";
+      const msg = "Bạn vừa thắng ở Nhà sinh hoạt! Nhắn NowHanzi nhận mã giảm 20.000đ Thẻ học viên vĩnh viễn nhé.";
       callHook("fbNudge", "thang-ban-choi", msg);
     } catch {
       /* noop */

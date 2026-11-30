@@ -5,7 +5,7 @@
  */
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { toast } from "@/stores/ui";
-import { vndOf } from "@/lib/price";
+import { nhCardPrice, vndOf } from "@/lib/price";
 import { adminConfirm, adminConfirmRef, adminPayments, adminReject, type AdminPayment } from "./api";
 
 const STATUS: Record<AdminPayment["status"], string> = { pending: "Chờ xác nhận", confirmed: "Đã xác nhận", rejected: "Từ chối" };
@@ -16,7 +16,7 @@ export function Payments() {
   const [rows, setRows] = useState<AdminPayment[] | null>(null);
   const [err, setErr] = useState("");
   const [ref, setRef] = useState("");
-  const [amount, setAmount] = useState("49000");
+  const [amount, setAmount] = useState(String(nhCardPrice().amount)); // current card price
 
   const load = useCallback(async () => {
     setErr("");

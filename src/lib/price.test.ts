@@ -1,24 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { cardPriceText, nhCardPrice, perLessonText } from "./price";
+import { cardPriceText, discAllowed, nhCardPrice, nhPriceLine, perLessonText } from "./price";
 import { vnTime } from "./time";
 
-const launchEnd = vnTime(2026, 12, 1);
-
-describe("card price by date (spec §6.5)", () => {
-  it("is 49.000đ with struck 99.000đ before 1/12 VN, discount ignored", () => {
-    const t = launchEnd - 60_000;
-    expect(nhCardPrice({ t })).toMatchObject({ amount: 49000, was: 99000, early: true, disc: false });
-    expect(nhCardPrice({ t, disc: true }).amount).toBe(49000);
-    expect(cardPriceText(t)).toBe("49.000đ");
-    expect(perLessonText(t)).toBe("900đ");
+describe("card price (spec §6.5; 49.000đ launch price removed 30/11)", () => {
+  it("is 99.000đ at any date, also before 1/12", () => {
+    for (const t of [vnTime(2026, 11, 23, 10), vnTime(2026, 11, 30, 23), vnTime(2026, 12, 1), vnTime(2027, 3, 1)]) {
+      expect(nhCardPrice({ t })).toEqual({ amount: 99000, disc: false });
+      expect(cardPriceText(t)).toBe("99.000đ");
+    }
   });
 
-  it("counts launch days left", () => {
-    expect(nhCardPrice({ t: vnTime(2026, 11, 23, 10) }).daysLeft).toBe(8);
+  it("is 79.000đ with CAMPUS20, which can always be used", () => {
+    expect(discAllowed()).toBe(true);
+    expect(nhCardPrice({ disc: true })).toEqual({ amount: 79000, was: 99000, disc: true });
   });
 
-  it("is 99.000đ from 1/12 00:00 VN and 79.000đ with CAMPUS20", () => {
-    expect(nhCardPrice({ t: launchEnd })).toMatchObject({ amount: 99000, early: false });
-    expect(nhCardPrice({ t: launchEnd, disc: true })).toMatchObject({ amount: 79000, was: 99000, disc: true });
+  it("per-lesson text and price line never mention 49.000đ", () => {
+    expect(perLessonText()).toBe("1.800đ");
+    expect(nhPriceLine()).not.toMatch(/49\.000|mở màn/);
+    expect(nhPriceLine()).toContain("99.000đ");
+    expect(nhPriceLine()).toContain("79.000đ");
   });
 });

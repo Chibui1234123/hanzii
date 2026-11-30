@@ -20,11 +20,6 @@ export function PriceBlock({ price }: { price: CardPrice }) {
           {price.was && <s className="mr-1.5 text-[15px] font-normal text-[#8A8FA8]">{vndOf(price.was)}</s>}
           {vndOf(price.amount)}, trả một lần
         </b>
-        {price.early && (
-          <p className="text-[13px] text-[#5C5E80]">
-            Giá mở màn đến hết 30/11, còn {price.daysLeft} ngày. Sau đó {vndOf(CAMPUS.launch.regular)}.
-          </p>
-        )}
         <p className="text-[13px] text-[#5C5E80]">
           {CAMPUS.launch.lessons} bài Giao tiếp, chỉ khoảng {perLessonText()} mỗi bài.
         </p>

@@ -31,8 +31,8 @@ export interface CampusConfig {
   demoCode?: string;
   /** bản xem trước: mọi khu, lớp, bài đều mở (bản bán: false) */
   unlockAll?: boolean;
-  /** giá thẻ theo ngày (spec §6.5, §22 CAMPUS.launch) */
-  launch: { until: number; early: number; regular: number; fbOff: number; lessons: number };
+  /** giá thẻ (spec §6.5, §22 CAMPUS.launch); bỏ giá mở màn 30/11 */
+  launch: { regular: number; fbOff: number; lessons: number };
   bank?: { bin: string; account: string; holder: string; name: string };
   prices: { web: number; zalo: number; cls: number; one: number };
   demoWebCode?: string;
@@ -66,7 +66,7 @@ export const CAMPUS: CampusConfig = {
   demoCode: "",
   unlockAll: false,
   // 30/11/2026 24:00 giờ Việt Nam = 1/12/2026 00:00 (UTC+7)
-  launch: { until: Date.UTC(2026, 10, 30, 17, 0), early: 49000, regular: 99000, fbOff: 20000, lessons: 55 },
+  launch: { regular: 99000, fbOff: 20000, lessons: 55 },
   bank: { bin: "970436", account: "1073773941", holder: "CTTNHH PHAT TRIEN GD TRI THANH", name: "Vietcombank" },
   prices: { web: 49000, zalo: 499000, cls: 0, one: 199000 },
   demoWebCode: "",

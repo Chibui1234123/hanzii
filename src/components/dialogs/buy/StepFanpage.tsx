@@ -1,8 +1,7 @@
 /**
  * Step 1 – Nhắn Fanpage (spec §17.1 item 5).
- * Before 1/12: plain "buy" message, no discount.
- * From 1/12: "Nhắn Fanpage, giảm 20.000đ" → message with CAMPUS20,
- * amount becomes 79.000đ, with a "Bỏ giảm giá" button.
+ * "Nhắn Fanpage, giảm 20.000đ" → message with CAMPUS20, amount becomes
+ * 79.000đ, with a "Bỏ giảm giá" button (launch price removed 30/11).
  */
 import { discAllowed, FB_CODE, vndOf } from "@/lib/price";
 import { CAMPUS } from "@/config/campus";
